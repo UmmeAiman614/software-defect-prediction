@@ -1,0 +1,50 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Data (raw datasets and generated processed files are not committed by default)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Models (trained binaries are generated artifacts)
+models/*.joblib
+
+# Reports (generated outputs)
+reports/figures/*
+reports/evaluation/*
+!reports/figures/.gitkeep
+!reports/evaluation/.gitkeep
+
+# Temporary files
+*.tmp
+*.log

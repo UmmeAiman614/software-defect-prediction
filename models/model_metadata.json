@@ -1,0 +1,325 @@
+{
+  "decision_tree": {
+    "model_type": "DecisionTreeClassifier",
+    "parameters": {
+      "criterion": "gini",
+      "max_depth": 10,
+      "min_samples_leaf": 5,
+      "class_weight": "balanced",
+      "random_state": 42
+    },
+    "cv": {
+      "test_accuracy": {
+        "mean": 0.629598,
+        "std": 0.047338
+      },
+      "train_accuracy": {
+        "mean": 0.83668,
+        "std": 0.018706
+      },
+      "test_precision": {
+        "mean": 0.35249,
+        "std": 0.055022
+      },
+      "train_precision": {
+        "mean": 0.63863,
+        "std": 0.037386
+      },
+      "test_recall": {
+        "mean": 0.475686,
+        "std": 0.054244
+      },
+      "train_recall": {
+        "mean": 0.87011,
+        "std": 0.031653
+      },
+      "test_f1": {
+        "mean": 0.4018,
+        "std": 0.042085
+      },
+      "train_f1": {
+        "mean": 0.735432,
+        "std": 0.021632
+      },
+      "test_roc_auc": {
+        "mean": 0.610286,
+        "std": 0.040699
+      },
+      "train_roc_auc": {
+        "mean": 0.933468,
+        "std": 0.007934
+      },
+      "n_splits": 5
+    },
+    "fit_seconds": 10.671,
+    "note": "Baseline. Hyperparameters fixed a priori; CV used only for reporting."
+  },
+  "random_forest": {
+    "model_type": "RandomForestClassifier",
+    "best_parameters": {
+      "max_depth": null,
+      "max_features": 0.5,
+      "min_samples_leaf": 3,
+      "n_estimators": 200
+    },
+    "best_cv_f1": 0.484968,
+    "cv": {
+      "test_accuracy": {
+        "mean": 0.716228,
+        "std": 0.039625
+      },
+      "train_accuracy": {
+        "mean": 0.952271,
+        "std": 0.007522
+      },
+      "test_precision": {
+        "mean": 0.46225,
+        "std": 0.070205
+      },
+      "train_precision": {
+        "mean": 0.858034,
+        "std": 0.021673
+      },
+      "test_recall": {
+        "mean": 0.511686,
+        "std": 0.060205
+      },
+      "train_recall": {
+        "mean": 0.979164,
+        "std": 0.00202
+      },
+      "test_f1": {
+        "mean": 0.484968,
+        "std": 0.063196
+      },
+      "train_f1": {
+        "mean": 0.914468,
+        "std": 0.012521
+      },
+      "test_roc_auc": {
+        "mean": 0.696169,
+        "std": 0.046131
+      },
+      "train_roc_auc": {
+        "mean": 0.994994,
+        "std": 0.0007
+      },
+      "n_splits": 5
+    },
+    "grid_search_seconds": 119.254,
+    "n_candidates": 16,
+    "all_candidates": [
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": 0.5,
+          "min_samples_leaf": 3,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.484968,
+        "cv_f1_std": 0.063196,
+        "train_f1_mean": 0.914468
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": 0.5,
+          "min_samples_leaf": 1,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.4841,
+        "cv_f1_std": 0.067881,
+        "train_f1_mean": 0.983443
+      },
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": 0.5,
+          "min_samples_leaf": 3,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.480714,
+        "cv_f1_std": 0.056224,
+        "train_f1_mean": 0.915913
+      },
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": "sqrt",
+          "min_samples_leaf": 3,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.480008,
+        "cv_f1_std": 0.047377,
+        "train_f1_mean": 0.899513
+      },
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": 0.5,
+          "min_samples_leaf": 1,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.4789,
+        "cv_f1_std": 0.056408,
+        "train_f1_mean": 0.983443
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": 0.5,
+          "min_samples_leaf": 3,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.47776,
+        "cv_f1_std": 0.064664,
+        "train_f1_mean": 0.913644
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": "sqrt",
+          "min_samples_leaf": 3,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.477157,
+        "cv_f1_std": 0.046005,
+        "train_f1_mean": 0.899542
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": 0.5,
+          "min_samples_leaf": 3,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.475654,
+        "cv_f1_std": 0.05467,
+        "train_f1_mean": 0.915484
+      },
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": "sqrt",
+          "min_samples_leaf": 3,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.473987,
+        "cv_f1_std": 0.057205,
+        "train_f1_mean": 0.894569
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": "sqrt",
+          "min_samples_leaf": 3,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.473987,
+        "cv_f1_std": 0.057205,
+        "train_f1_mean": 0.893763
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": 0.5,
+          "min_samples_leaf": 1,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.462237,
+        "cv_f1_std": 0.069649,
+        "train_f1_mean": 0.983443
+      },
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": "sqrt",
+          "min_samples_leaf": 1,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.462016,
+        "cv_f1_std": 0.069962,
+        "train_f1_mean": 0.983915
+      },
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": 0.5,
+          "min_samples_leaf": 1,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.461545,
+        "cv_f1_std": 0.062074,
+        "train_f1_mean": 0.983443
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": "sqrt",
+          "min_samples_leaf": 1,
+          "n_estimators": 200
+        },
+        "cv_f1_mean": 0.454882,
+        "cv_f1_std": 0.054705,
+        "train_f1_mean": 0.984395
+      },
+      {
+        "parameters": {
+          "max_depth": 20,
+          "max_features": "sqrt",
+          "min_samples_leaf": 1,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.453281,
+        "cv_f1_std": 0.0595,
+        "train_f1_mean": 0.983438
+      },
+      {
+        "parameters": {
+          "max_depth": null,
+          "max_features": "sqrt",
+          "min_samples_leaf": 1,
+          "n_estimators": 400
+        },
+        "cv_f1_mean": 0.451933,
+        "cv_f1_std": 0.058147,
+        "train_f1_mean": 0.983922
+      }
+    ],
+    "note": "Hyperparameters tuned with 5-fold stratified CV on training data only; the final test set was not used for tuning or thresholds."
+  },
+  "features": [
+    "loc",
+    "v(g)",
+    "ev(g)",
+    "iv(g)",
+    "n",
+    "v",
+    "l",
+    "d",
+    "i",
+    "e",
+    "b",
+    "t",
+    "lOCode",
+    "lOComment",
+    "lOBlank",
+    "locCodeAndComment",
+    "uniq_Op",
+    "uniq_Opnd",
+    "total_Op",
+    "total_Opnd",
+    "branchCount"
+  ],
+  "dataset": {
+    "rows_raw": 2109,
+    "rows_cleaned": 1212,
+    "n_features": 21,
+    "class_counts": {
+      "Buggy": 315,
+      "Non-Buggy": 897
+    },
+    "test_rows": 243,
+    "train_rows": 969
+  }
+}
