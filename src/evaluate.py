@@ -30,7 +30,6 @@ from .utils import (
     NEGATIVE_LABEL,
     POSITIVE_LABEL,
     ensure_directories,
-    load_json,
     save_json,
 )
 

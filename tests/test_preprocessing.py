@@ -18,7 +18,7 @@ from src.preprocessing import (  # noqa: E402
     normalise_target,
     split_data,
 )
-from src.utils import POSITIVE_LABEL, RAW_DATASET_PATH, TARGET_COLUMN  # noqa: E402
+from src.utils import POSITIVE_LABEL, TARGET_COLUMN  # noqa: E402
 
 
 def test_load_real_dataset():

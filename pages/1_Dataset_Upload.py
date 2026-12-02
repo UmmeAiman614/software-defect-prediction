@@ -11,10 +11,12 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.prediction import load_feature_names, validate_prediction_data  # noqa: E402
 from src.utils import RAW_DATASET_PATH  # noqa: E402
 
 st.set_page_config(page_title="Dataset Upload", page_icon="📤", layout="wide")
+require_ready()
 st.title("📤 Dataset Upload & Validation")
 st.write(
     "Upload a CSV of software metrics. The file must contain the same "
@@ -74,7 +76,7 @@ if uploaded is not None:
         st.session_state["uploaded_prediction_frame"] = frame
         st.session_state["uploaded_prediction_name"] = uploaded.name
         st.subheader("Preview")
-        st.dataframe(frame.head(10), use_container_width=True)
+        st.dataframe(frame.head(10), width="stretch")
         st.caption(
             f"Shape: {frame.shape[0]} rows × {frame.shape[1]} columns · "
             f"Missing cells: {int(frame.isna().sum().sum())}"
@@ -87,7 +89,7 @@ if uploaded is not None:
         )
         if show_raw:
             try:
-                st.dataframe(pd.read_csv(io.BytesIO(raw_bytes)).head(5), use_container_width=True)
+                st.dataframe(pd.read_csv(io.BytesIO(raw_bytes)).head(5), width="stretch")
             except Exception:
                 pass
 else:

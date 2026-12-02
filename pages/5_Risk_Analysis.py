@@ -10,11 +10,13 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.prediction import load_feature_names, load_model, predict_batch  # noqa: E402
 from src.risk_analysis import HIGH, LOW, MEDIUM, risk_distribution  # noqa: E402
 from src.utils import DEFAULT_RISK_THRESHOLDS  # noqa: E402
 
 st.set_page_config(page_title="Risk Analysis", page_icon="⚠️", layout="wide")
+require_ready()
 st.title("⚠️ Risk Analysis")
 st.write(
     "Risk levels are derived from the predicted **Buggy** probability. They are "
@@ -71,27 +73,38 @@ st.bar_chart(
         }
     ).set_index("level")
 )
-st.dataframe(pd.DataFrame(distribution).T, use_container_width=True)
+st.dataframe(pd.DataFrame(distribution).T, width="stretch")
 
 st.subheader(f"2. {HIGH} Modules - test first")
 high_risk = results[results["risk_level"] == HIGH]
-st.dataframe(
-    high_risk[["module", "prediction", "buggy_probability", "testing_priority", "recommended_action"]],
-    use_container_width=True,
-) if not high_risk.empty else st.info("No high-risk modules in this batch.")
+if high_risk.empty:
+    st.info("No high-risk modules in this batch.")
+else:
+    st.dataframe(
+        high_risk[["module", "prediction", "buggy_probability", "testing_priority", "recommended_action"]],
+        width="stretch",
+    )
 
 st.subheader(f"3. {MEDIUM} Modules - manual review")
 medium_risk = results[results["risk_level"] == MEDIUM]
-st.dataframe(
-    medium_risk[["module", "buggy_probability", "risk_explanation"]], use_container_width=True
-) if not medium_risk.empty else st.info("No medium-risk modules in this batch.")
+if medium_risk.empty:
+    st.info("No medium-risk modules in this batch.")
+else:
+    st.dataframe(
+        medium_risk[["module", "buggy_probability", "risk_explanation"]],
+        width="stretch",
+    )
 st.warning("Model unsure – manual review recommended.")
 
 st.subheader(f"4. {LOW} Modules")
 low_risk = results[results["risk_level"] == LOW]
-st.dataframe(
-    low_risk[["module", "buggy_probability", "risk_explanation"]], use_container_width=True
-) if not low_risk.empty else st.info("No low-risk modules in this batch.")
+if low_risk.empty:
+    st.info("No low-risk modules in this batch.")
+else:
+    st.dataframe(
+        low_risk[["module", "buggy_probability", "risk_explanation"]],
+        width="stretch",
+    )
 
 st.subheader("5. Risk Explanations")
 st.markdown(

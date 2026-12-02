@@ -11,6 +11,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.prediction import (  # noqa: E402
     load_feature_names,
     load_model,
@@ -20,6 +21,7 @@ from src.prediction import (  # noqa: E402
 from src.utils import DEFAULT_RISK_THRESHOLDS  # noqa: E402
 
 st.set_page_config(page_title="Bug Prediction", page_icon="🔮", layout="wide")
+require_ready()
 st.title("🔮 Bug Prediction")
 st.caption("Predictions come from saved model pipelines - no training happens here.")
 
@@ -67,7 +69,7 @@ with tab1:
                 st.warning(warning)
 
             st.subheader("Predictions")
-            st.dataframe(results, use_container_width=True)
+            st.dataframe(results, width="stretch")
 
             csv_bytes = results.to_csv(index=False).encode("utf-8")
             st.download_button(

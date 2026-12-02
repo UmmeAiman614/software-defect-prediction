@@ -10,10 +10,12 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.evaluate import EVALUATION_RESULTS_PATH  # noqa: E402
 from src.utils import MODEL_METADATA_PATH, load_json  # noqa: E402
 
 st.set_page_config(page_title="Training & Model Comparison", page_icon="🤖", layout="wide")
+require_ready()
 st.title("🤖 Training & Model Comparison")
 
 if not MODEL_METADATA_PATH.exists() or not EVALUATION_RESULTS_PATH.exists():
@@ -54,7 +56,7 @@ for name in ("decision_tree", "random_forest"):
             "CV F1 std": cv["test_f1"]["std"],
         }
     )
-st.dataframe(pd.DataFrame(cv_rows).round(4), use_container_width=True, hide_index=True)
+st.dataframe(pd.DataFrame(cv_rows).round(4), width="stretch", hide_index=True)
 
 st.subheader("2. Random Forest Hyperparameter Tuning")
 rf = metadata["random_forest"]
@@ -71,11 +73,11 @@ st.markdown(
     """
 )
 with st.expander(f"All {rf['n_candidates']} CV candidates (sorted by F1)"):
-    st.dataframe(pd.DataFrame(rf["all_candidates"]).round(4), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rf["all_candidates"]).round(4), width="stretch", hide_index=True)
 
 st.subheader("3. Held-Out Test-Set Comparison")
 comparison = pd.DataFrame(results["comparison"])
-st.dataframe(comparison.round(4), use_container_width=True, hide_index=True)
+st.dataframe(comparison.round(4), width="stretch", hide_index=True)
 
 st.subheader("4. Best Model")
 best = results["best_model_by_buggy_f1"]
@@ -89,7 +91,7 @@ st.success(
 st.subheader("5. Overfitting Analysis")
 over = results.get("overfitting_analysis", {})
 if over:
-    st.dataframe(pd.DataFrame(over).T.round(4), use_container_width=True)
+    st.dataframe(pd.DataFrame(over).T.round(4), width="stretch")
     st.caption(
         "A large positive gap (CV F1 well above test F1) suggests instability; "
         "a small gap suggests good generalisation."
@@ -107,5 +109,5 @@ targets = pd.DataFrame(
          "Met": "✅" if rf_metrics["f1"] > results["models"]["decision_tree"]["f1"] else "❌"},
     ]
 )
-st.dataframe(targets, use_container_width=True, hide_index=True)
+st.dataframe(targets, width="stretch", hide_index=True)
 st.caption("These were proposed targets, not guaranteed results. Values are untouched test-set measurements.")

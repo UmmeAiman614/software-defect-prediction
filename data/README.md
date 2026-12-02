@@ -83,14 +83,25 @@ does not perform any cross-version merging.
   file and are **left unchanged** in `data/raw/`. They are inspected during EDA.
 - **Heavy exact duplication:** the file contains 173 distinct duplicated row
   patterns accounting for **897 extra rows** (42.5% of all 2,109 rows). Some
-  patterns repeat over 100 times. This likely reflects how the CSV mirror was
-  assembled. All 897 duplicates are removed **in memory** during preprocessing
-  (first occurrence kept) so identical modules cannot leak across train/test
-  splits. The exact count is recorded in
+  patterns repeat over 100 times. All 897 duplicates are removed **in memory**
+  during preprocessing (first occurrence kept) so identical modules cannot
+  leak across train/test splits. The exact count is recorded in
   `reports/evaluation/cleaning_report.json`. The raw file remains untouched.
   After deduplication, 1,212 unique modules remain: 315 Buggy (26.0%) and
   897 Non-Buggy (74.0%) — the duplication disproportionately affected the
-  Non-Buggy class.
+  Non-Buggy class (886 of the 897 removed rows were Non-Buggy).
+- **Why the duplicates exist (verified, not guessed):** a row-by-row numeric
+  comparison with the `klainfo/NASADefectDataset` `OriginalData/MDP/KC1.arff`
+  (2,107 rows, 1,782 N / 325 Y) shows that the ARFF source **already contains
+  the same 897 extra duplicate rows**. The primary CSV contains exactly those
+  2,107 ARFF records plus two additional rows: the fractional `loc = 1.1` row
+  (Non-Buggy) and the all-ones row (Buggy). No rows were synthesised by this
+  project; the two versions were compared but never mixed.
+- **Conflicting labels after deduplication:** 20 pairs of rows (40 modules) have
+  identical 21 metric values but opposite `defects` labels. These are kept as
+  genuine historical records instead of being silently relabelled or removed;
+  they are a documented source of label noise and help explain modest
+  achievable recall on this dataset.
 - No missing metric cells were observed in the raw file; nevertheless the
   sklearn pipeline includes median imputation (fit on training folds only) so
   uploaded prediction files with missing cells are handled safely.

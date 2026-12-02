@@ -51,7 +51,7 @@
       },
       "n_splits": 5
     },
-    "fit_seconds": 10.671,
+    "fit_seconds": 4.799,
     "note": "Baseline. Hyperparameters fixed a priori; CV used only for reporting."
   },
   "random_forest": {
@@ -106,7 +106,7 @@
       },
       "n_splits": 5
     },
-    "grid_search_seconds": 119.254,
+    "grid_search_seconds": 65.637,
     "n_candidates": 16,
     "all_candidates": [
       {

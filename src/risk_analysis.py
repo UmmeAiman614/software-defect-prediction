@@ -11,7 +11,7 @@ from typing import Any
 
 import pandas as pd
 
-from .utils import DEFAULT_RISK_THRESHOLDS, POSITIVE_LABEL
+from .utils import DEFAULT_RISK_THRESHOLDS
 
 LOW = "Low Risk"
 MEDIUM = "Medium Risk"

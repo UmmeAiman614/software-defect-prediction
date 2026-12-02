@@ -10,11 +10,13 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.prediction import load_feature_names, load_model, predict_batch  # noqa: E402
 from src.risk_analysis import prioritise_modules  # noqa: E402
 from src.utils import DEFAULT_RISK_THRESHOLDS  # noqa: E402
 
 st.set_page_config(page_title="Testing Priority", page_icon="📋", layout="wide")
+require_ready()
 st.title("📋 Testing Priority")
 st.write(
     "Modules are ranked by descending predicted Buggy probability. "
@@ -68,11 +70,11 @@ st.dataframe(
             "risk_level", "testing_priority", "recommended_action",
         ]
     ],
-    use_container_width=True,
+    width="stretch",
 )
 
 st.subheader("Top 10 modules to test first")
-st.dataframe(ranked.head(10), use_container_width=True)
+st.dataframe(ranked.head(10), width="stretch")
 
 st.subheader("Export")
 st.download_button(

@@ -1,0 +1,1700 @@
+{
+  "purpose": "Investigate whether the Buggy recall target (>=0.50) can be met without touching the held-out test set for tuning.",
+  "validation_method": "5-fold stratified out-of-fold (OOF) predictions on the 969-row training set only (seed 42). Thresholds from 0.05 to 0.95 were scored on OOF predictions; the saved Random Forest pipeline was not refitted on test data.",
+  "primary_model_note": "The deployed model and reports/evaluation/evaluation_results.json still use the untouched 0.50 decision threshold. This file documents secondary threshold variants only.",
+  "variants": [
+    {
+      "name": "primary_default",
+      "threshold": 0.5,
+      "validation_oof": {
+        "f1": 0.484053,
+        "recall": 0.511905,
+        "precision": 0.459075,
+        "accuracy": 0.716202,
+        "confusion_matrix": [
+          [
+            565,
+            152
+          ],
+          [
+            123,
+            129
+          ]
+        ]
+      },
+      "held_out_test": {
+        "accuracy": 0.662551,
+        "precision": 0.382716,
+        "recall": 0.492063,
+        "f1": 0.430556,
+        "confusion_matrix": [
+          [
+            130,
+            50
+          ],
+          [
+            32,
+            31
+          ]
+        ]
+      }
+    },
+    {
+      "name": "max_validation_f1",
+      "threshold": 0.49,
+      "validation_oof": {
+        "f1": 0.486289,
+        "recall": 0.527778,
+        "precision": 0.450847,
+        "accuracy": 0.71001,
+        "confusion_matrix": [
+          [
+            555,
+            162
+          ],
+          [
+            119,
+            133
+          ]
+        ]
+      },
+      "held_out_test": {
+        "accuracy": 0.654321,
+        "precision": 0.373494,
+        "recall": 0.492063,
+        "f1": 0.424658,
+        "confusion_matrix": [
+          [
+            128,
+            52
+          ],
+          [
+            32,
+            31
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_recall_at_least_0.55",
+      "threshold": 0.45,
+      "validation_oof": {
+        "f1": 0.480132,
+        "recall": 0.575397,
+        "precision": 0.411932,
+        "accuracy": 0.675955,
+        "confusion_matrix": [
+          [
+            510,
+            207
+          ],
+          [
+            107,
+            145
+          ]
+        ]
+      },
+      "held_out_test": {
+        "accuracy": 0.63786,
+        "precision": 0.368421,
+        "recall": 0.555556,
+        "f1": 0.443038,
+        "confusion_matrix": [
+          [
+            120,
+            60
+          ],
+          [
+            28,
+            35
+          ]
+        ]
+      }
+    },
+    {
+      "name": "validation_recall_at_least_0.60",
+      "threshold": 0.41,
+      "validation_oof": {
+        "f1": 0.479638,
+        "recall": 0.630952,
+        "precision": 0.386861,
+        "accuracy": 0.643963,
+        "confusion_matrix": [
+          [
+            465,
+            252
+          ],
+          [
+            93,
+            159
+          ]
+        ]
+      },
+      "held_out_test": {
+        "accuracy": 0.596708,
+        "precision": 0.33945,
+        "recall": 0.587302,
+        "f1": 0.430233,
+        "confusion_matrix": [
+          [
+            108,
+            72
+          ],
+          [
+            26,
+            37
+          ]
+        ]
+      }
+    }
+  ],
+  "full_oof_threshold_scan": [
+    {
+      "threshold": 0.05,
+      "oof_accuracy": 0.306502,
+      "oof_precision": 0.269737,
+      "oof_recall": 0.97619,
+      "oof_f1": 0.42268,
+      "oof_confusion_matrix": [
+        [
+          51,
+          666
+        ],
+        [
+          6,
+          246
+        ]
+      ]
+    },
+    {
+      "threshold": 0.06,
+      "oof_accuracy": 0.314757,
+      "oof_precision": 0.271619,
+      "oof_recall": 0.972222,
+      "oof_f1": 0.42461,
+      "oof_confusion_matrix": [
+        [
+          60,
+          657
+        ],
+        [
+          7,
+          245
+        ]
+      ]
+    },
+    {
+      "threshold": 0.07,
+      "oof_accuracy": 0.324045,
+      "oof_precision": 0.27385,
+      "oof_recall": 0.968254,
+      "oof_f1": 0.426947,
+      "oof_confusion_matrix": [
+        [
+          70,
+          647
+        ],
+        [
+          8,
+          244
+        ]
+      ]
+    },
+    {
+      "threshold": 0.08,
+      "oof_accuracy": 0.332301,
+      "oof_precision": 0.275313,
+      "oof_recall": 0.960317,
+      "oof_f1": 0.42794,
+      "oof_confusion_matrix": [
+        [
+          80,
+          637
+        ],
+        [
+          10,
+          242
+        ]
+      ]
+    },
+    {
+      "threshold": 0.09,
+      "oof_accuracy": 0.340557,
+      "oof_precision": 0.276817,
+      "oof_recall": 0.952381,
+      "oof_f1": 0.428954,
+      "oof_confusion_matrix": [
+        [
+          90,
+          627
+        ],
+        [
+          12,
+          240
+        ]
+      ]
+    },
+    {
+      "threshold": 0.1,
+      "oof_accuracy": 0.342621,
+      "oof_precision": 0.276423,
+      "oof_recall": 0.944444,
+      "oof_f1": 0.427673,
+      "oof_confusion_matrix": [
+        [
+          94,
+          623
+        ],
+        [
+          14,
+          238
+        ]
+      ]
+    },
+    {
+      "threshold": 0.11,
+      "oof_accuracy": 0.349845,
+      "oof_precision": 0.278169,
+      "oof_recall": 0.940476,
+      "oof_f1": 0.429348,
+      "oof_confusion_matrix": [
+        [
+          102,
+          615
+        ],
+        [
+          15,
+          237
+        ]
+      ]
+    },
+    {
+      "threshold": 0.12,
+      "oof_accuracy": 0.358101,
+      "oof_precision": 0.280285,
+      "oof_recall": 0.936508,
+      "oof_f1": 0.431444,
+      "oof_confusion_matrix": [
+        [
+          111,
+          606
+        ],
+        [
+          16,
+          236
+        ]
+      ]
+    },
+    {
+      "threshold": 0.13,
+      "oof_accuracy": 0.369453,
+      "oof_precision": 0.283995,
+      "oof_recall": 0.936508,
+      "oof_f1": 0.435826,
+      "oof_confusion_matrix": [
+        [
+          122,
+          595
+        ],
+        [
+          16,
+          236
+        ]
+      ]
+    },
+    {
+      "threshold": 0.14,
+      "oof_accuracy": 0.379773,
+      "oof_precision": 0.28589,
+      "oof_recall": 0.924603,
+      "oof_f1": 0.436739,
+      "oof_confusion_matrix": [
+        [
+          135,
+          582
+        ],
+        [
+          19,
+          233
+        ]
+      ]
+    },
+    {
+      "threshold": 0.15,
+      "oof_accuracy": 0.396285,
+      "oof_precision": 0.291615,
+      "oof_recall": 0.924603,
+      "oof_f1": 0.443387,
+      "oof_confusion_matrix": [
+        [
+          151,
+          566
+        ],
+        [
+          19,
+          233
+        ]
+      ]
+    },
+    {
+      "threshold": 0.16,
+      "oof_accuracy": 0.404541,
+      "oof_precision": 0.292994,
+      "oof_recall": 0.912698,
+      "oof_f1": 0.443587,
+      "oof_confusion_matrix": [
+        [
+          162,
+          555
+        ],
+        [
+          22,
+          230
+        ]
+      ]
+    },
+    {
+      "threshold": 0.17,
+      "oof_accuracy": 0.417957,
+      "oof_precision": 0.296875,
+      "oof_recall": 0.904762,
+      "oof_f1": 0.447059,
+      "oof_confusion_matrix": [
+        [
+          177,
+          540
+        ],
+        [
+          24,
+          228
+        ]
+      ]
+    },
+    {
+      "threshold": 0.18,
+      "oof_accuracy": 0.433437,
+      "oof_precision": 0.302789,
+      "oof_recall": 0.904762,
+      "oof_f1": 0.453731,
+      "oof_confusion_matrix": [
+        [
+          192,
+          525
+        ],
+        [
+          24,
+          228
+        ]
+      ]
+    },
+    {
+      "threshold": 0.19,
+      "oof_accuracy": 0.442724,
+      "oof_precision": 0.304348,
+      "oof_recall": 0.888889,
+      "oof_f1": 0.453441,
+      "oof_confusion_matrix": [
+        [
+          205,
+          512
+        ],
+        [
+          28,
+          224
+        ]
+      ]
+    },
+    {
+      "threshold": 0.2,
+      "oof_accuracy": 0.45098,
+      "oof_precision": 0.306094,
+      "oof_recall": 0.876984,
+      "oof_f1": 0.453799,
+      "oof_confusion_matrix": [
+        [
+          216,
+          501
+        ],
+        [
+          31,
+          221
+        ]
+      ]
+    },
+    {
+      "threshold": 0.21,
+      "oof_accuracy": 0.45614,
+      "oof_precision": 0.30661,
+      "oof_recall": 0.865079,
+      "oof_f1": 0.452752,
+      "oof_confusion_matrix": [
+        [
+          224,
+          493
+        ],
+        [
+          34,
+          218
+        ]
+      ]
+    },
+    {
+      "threshold": 0.22,
+      "oof_accuracy": 0.462332,
+      "oof_precision": 0.30703,
+      "oof_recall": 0.849206,
+      "oof_f1": 0.451001,
+      "oof_confusion_matrix": [
+        [
+          234,
+          483
+        ],
+        [
+          38,
+          214
+        ]
+      ]
+    },
+    {
+      "threshold": 0.23,
+      "oof_accuracy": 0.463364,
+      "oof_precision": 0.305233,
+      "oof_recall": 0.833333,
+      "oof_f1": 0.446809,
+      "oof_confusion_matrix": [
+        [
+          239,
+          478
+        ],
+        [
+          42,
+          210
+        ]
+      ]
+    },
+    {
+      "threshold": 0.24,
+      "oof_accuracy": 0.472652,
+      "oof_precision": 0.307578,
+      "oof_recall": 0.821429,
+      "oof_f1": 0.447568,
+      "oof_confusion_matrix": [
+        [
+          251,
+          466
+        ],
+        [
+          45,
+          207
+        ]
+      ]
+    },
+    {
+      "threshold": 0.25,
+      "oof_accuracy": 0.480908,
+      "oof_precision": 0.311278,
+      "oof_recall": 0.821429,
+      "oof_f1": 0.451472,
+      "oof_confusion_matrix": [
+        [
+          259,
+          458
+        ],
+        [
+          45,
+          207
+        ]
+      ]
+    },
+    {
+      "threshold": 0.26,
+      "oof_accuracy": 0.489164,
+      "oof_precision": 0.314504,
+      "oof_recall": 0.81746,
+      "oof_f1": 0.454245,
+      "oof_confusion_matrix": [
+        [
+          268,
+          449
+        ],
+        [
+          46,
+          206
+        ]
+      ]
+    },
+    {
+      "threshold": 0.27,
+      "oof_accuracy": 0.499484,
+      "oof_precision": 0.317111,
+      "oof_recall": 0.801587,
+      "oof_f1": 0.454443,
+      "oof_confusion_matrix": [
+        [
+          282,
+          435
+        ],
+        [
+          50,
+          202
+        ]
+      ]
+    },
+    {
+      "threshold": 0.28,
+      "oof_accuracy": 0.509804,
+      "oof_precision": 0.321027,
+      "oof_recall": 0.793651,
+      "oof_f1": 0.457143,
+      "oof_confusion_matrix": [
+        [
+          294,
+          423
+        ],
+        [
+          52,
+          200
+        ]
+      ]
+    },
+    {
+      "threshold": 0.29,
+      "oof_accuracy": 0.513932,
+      "oof_precision": 0.319605,
+      "oof_recall": 0.769841,
+      "oof_f1": 0.451688,
+      "oof_confusion_matrix": [
+        [
+          304,
+          413
+        ],
+        [
+          58,
+          194
+        ]
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "oof_accuracy": 0.52322,
+      "oof_precision": 0.323826,
+      "oof_recall": 0.765873,
+      "oof_f1": 0.455189,
+      "oof_confusion_matrix": [
+        [
+          314,
+          403
+        ],
+        [
+          59,
+          193
+        ]
+      ]
+    },
+    {
+      "threshold": 0.31,
+      "oof_accuracy": 0.5387,
+      "oof_precision": 0.331023,
+      "oof_recall": 0.757937,
+      "oof_f1": 0.460796,
+      "oof_confusion_matrix": [
+        [
+          331,
+          386
+        ],
+        [
+          61,
+          191
+        ]
+      ]
+    },
+    {
+      "threshold": 0.32,
+      "oof_accuracy": 0.556244,
+      "oof_precision": 0.338768,
+      "oof_recall": 0.742063,
+      "oof_f1": 0.465174,
+      "oof_confusion_matrix": [
+        [
+          352,
+          365
+        ],
+        [
+          65,
+          187
+        ]
+      ]
+    },
+    {
+      "threshold": 0.33,
+      "oof_accuracy": 0.566563,
+      "oof_precision": 0.341509,
+      "oof_recall": 0.718254,
+      "oof_f1": 0.462916,
+      "oof_confusion_matrix": [
+        [
+          368,
+          349
+        ],
+        [
+          71,
+          181
+        ]
+      ]
+    },
+    {
+      "threshold": 0.34,
+      "oof_accuracy": 0.577915,
+      "oof_precision": 0.348162,
+      "oof_recall": 0.714286,
+      "oof_f1": 0.46814,
+      "oof_confusion_matrix": [
+        [
+          380,
+          337
+        ],
+        [
+          72,
+          180
+        ]
+      ]
+    },
+    {
+      "threshold": 0.35,
+      "oof_accuracy": 0.582043,
+      "oof_precision": 0.347305,
+      "oof_recall": 0.690476,
+      "oof_f1": 0.462151,
+      "oof_confusion_matrix": [
+        [
+          390,
+          327
+        ],
+        [
+          78,
+          174
+        ]
+      ]
+    },
+    {
+      "threshold": 0.36,
+      "oof_accuracy": 0.589267,
+      "oof_precision": 0.35041,
+      "oof_recall": 0.678571,
+      "oof_f1": 0.462162,
+      "oof_confusion_matrix": [
+        [
+          400,
+          317
+        ],
+        [
+          81,
+          171
+        ]
+      ]
+    },
+    {
+      "threshold": 0.37,
+      "oof_accuracy": 0.597523,
+      "oof_precision": 0.353814,
+      "oof_recall": 0.662698,
+      "oof_f1": 0.461326,
+      "oof_confusion_matrix": [
+        [
+          412,
+          305
+        ],
+        [
+          85,
+          167
+        ]
+      ]
+    },
+    {
+      "threshold": 0.38,
+      "oof_accuracy": 0.608875,
+      "oof_precision": 0.36105,
+      "oof_recall": 0.654762,
+      "oof_f1": 0.465444,
+      "oof_confusion_matrix": [
+        [
+          425,
+          292
+        ],
+        [
+          87,
+          165
+        ]
+      ]
+    },
+    {
+      "threshold": 0.39,
+      "oof_accuracy": 0.619195,
+      "oof_precision": 0.368539,
+      "oof_recall": 0.650794,
+      "oof_f1": 0.470588,
+      "oof_confusion_matrix": [
+        [
+          436,
+          281
+        ],
+        [
+          88,
+          164
+        ]
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "oof_accuracy": 0.629515,
+      "oof_precision": 0.375291,
+      "oof_recall": 0.638889,
+      "oof_f1": 0.472834,
+      "oof_confusion_matrix": [
+        [
+          449,
+          268
+        ],
+        [
+          91,
+          161
+        ]
+      ]
+    },
+    {
+      "threshold": 0.41,
+      "oof_accuracy": 0.643963,
+      "oof_precision": 0.386861,
+      "oof_recall": 0.630952,
+      "oof_f1": 0.479638,
+      "oof_confusion_matrix": [
+        [
+          465,
+          252
+        ],
+        [
+          93,
+          159
+        ]
+      ]
+    },
+    {
+      "threshold": 0.42,
+      "oof_accuracy": 0.648091,
+      "oof_precision": 0.387342,
+      "oof_recall": 0.607143,
+      "oof_f1": 0.472952,
+      "oof_confusion_matrix": [
+        [
+          475,
+          242
+        ],
+        [
+          99,
+          153
+        ]
+      ]
+    },
+    {
+      "threshold": 0.43,
+      "oof_accuracy": 0.655315,
+      "oof_precision": 0.393782,
+      "oof_recall": 0.603175,
+      "oof_f1": 0.476489,
+      "oof_confusion_matrix": [
+        [
+          483,
+          234
+        ],
+        [
+          100,
+          152
+        ]
+      ]
+    },
+    {
+      "threshold": 0.44,
+      "oof_accuracy": 0.667699,
+      "oof_precision": 0.403846,
+      "oof_recall": 0.583333,
+      "oof_f1": 0.477273,
+      "oof_confusion_matrix": [
+        [
+          500,
+          217
+        ],
+        [
+          105,
+          147
+        ]
+      ]
+    },
+    {
+      "threshold": 0.45,
+      "oof_accuracy": 0.675955,
+      "oof_precision": 0.411932,
+      "oof_recall": 0.575397,
+      "oof_f1": 0.480132,
+      "oof_confusion_matrix": [
+        [
+          510,
+          207
+        ],
+        [
+          107,
+          145
+        ]
+      ]
+    },
+    {
+      "threshold": 0.46,
+      "oof_accuracy": 0.679051,
+      "oof_precision": 0.413994,
+      "oof_recall": 0.563492,
+      "oof_f1": 0.477311,
+      "oof_confusion_matrix": [
+        [
+          516,
+          201
+        ],
+        [
+          110,
+          142
+        ]
+      ]
+    },
+    {
+      "threshold": 0.47,
+      "oof_accuracy": 0.688338,
+      "oof_precision": 0.423313,
+      "oof_recall": 0.547619,
+      "oof_f1": 0.477509,
+      "oof_confusion_matrix": [
+        [
+          529,
+          188
+        ],
+        [
+          114,
+          138
+        ]
+      ]
+    },
+    {
+      "threshold": 0.48,
+      "oof_accuracy": 0.698658,
+      "oof_precision": 0.435065,
+      "oof_recall": 0.531746,
+      "oof_f1": 0.478571,
+      "oof_confusion_matrix": [
+        [
+          543,
+          174
+        ],
+        [
+          118,
+          134
+        ]
+      ]
+    },
+    {
+      "threshold": 0.49,
+      "oof_accuracy": 0.71001,
+      "oof_precision": 0.450847,
+      "oof_recall": 0.527778,
+      "oof_f1": 0.486289,
+      "oof_confusion_matrix": [
+        [
+          555,
+          162
+        ],
+        [
+          119,
+          133
+        ]
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "oof_accuracy": 0.716202,
+      "oof_precision": 0.459075,
+      "oof_recall": 0.511905,
+      "oof_f1": 0.484053,
+      "oof_confusion_matrix": [
+        [
+          565,
+          152
+        ],
+        [
+          123,
+          129
+        ]
+      ]
+    },
+    {
+      "threshold": 0.51,
+      "oof_accuracy": 0.719298,
+      "oof_precision": 0.462121,
+      "oof_recall": 0.484127,
+      "oof_f1": 0.472868,
+      "oof_confusion_matrix": [
+        [
+          575,
+          142
+        ],
+        [
+          130,
+          122
+        ]
+      ]
+    },
+    {
+      "threshold": 0.52,
+      "oof_accuracy": 0.719298,
+      "oof_precision": 0.46,
+      "oof_recall": 0.456349,
+      "oof_f1": 0.458167,
+      "oof_confusion_matrix": [
+        [
+          582,
+          135
+        ],
+        [
+          137,
+          115
+        ]
+      ]
+    },
+    {
+      "threshold": 0.53,
+      "oof_accuracy": 0.727554,
+      "oof_precision": 0.475,
+      "oof_recall": 0.452381,
+      "oof_f1": 0.463415,
+      "oof_confusion_matrix": [
+        [
+          591,
+          126
+        ],
+        [
+          138,
+          114
+        ]
+      ]
+    },
+    {
+      "threshold": 0.54,
+      "oof_accuracy": 0.73065,
+      "oof_precision": 0.480519,
+      "oof_recall": 0.440476,
+      "oof_f1": 0.459627,
+      "oof_confusion_matrix": [
+        [
+          597,
+          120
+        ],
+        [
+          141,
+          111
+        ]
+      ]
+    },
+    {
+      "threshold": 0.55,
+      "oof_accuracy": 0.736842,
+      "oof_precision": 0.493213,
+      "oof_recall": 0.43254,
+      "oof_f1": 0.460888,
+      "oof_confusion_matrix": [
+        [
+          605,
+          112
+        ],
+        [
+          143,
+          109
+        ]
+      ]
+    },
+    {
+      "threshold": 0.56,
+      "oof_accuracy": 0.742002,
+      "oof_precision": 0.504762,
+      "oof_recall": 0.420635,
+      "oof_f1": 0.458874,
+      "oof_confusion_matrix": [
+        [
+          613,
+          104
+        ],
+        [
+          146,
+          106
+        ]
+      ]
+    },
+    {
+      "threshold": 0.57,
+      "oof_accuracy": 0.75129,
+      "oof_precision": 0.527638,
+      "oof_recall": 0.416667,
+      "oof_f1": 0.465632,
+      "oof_confusion_matrix": [
+        [
+          623,
+          94
+        ],
+        [
+          147,
+          105
+        ]
+      ]
+    },
+    {
+      "threshold": 0.58,
+      "oof_accuracy": 0.752322,
+      "oof_precision": 0.530612,
+      "oof_recall": 0.412698,
+      "oof_f1": 0.464286,
+      "oof_confusion_matrix": [
+        [
+          625,
+          92
+        ],
+        [
+          148,
+          104
+        ]
+      ]
+    },
+    {
+      "threshold": 0.59,
+      "oof_accuracy": 0.755418,
+      "oof_precision": 0.539683,
+      "oof_recall": 0.404762,
+      "oof_f1": 0.462585,
+      "oof_confusion_matrix": [
+        [
+          630,
+          87
+        ],
+        [
+          150,
+          102
+        ]
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "oof_accuracy": 0.75645,
+      "oof_precision": 0.544444,
+      "oof_recall": 0.388889,
+      "oof_f1": 0.453704,
+      "oof_confusion_matrix": [
+        [
+          635,
+          82
+        ],
+        [
+          154,
+          98
+        ]
+      ]
+    },
+    {
+      "threshold": 0.61,
+      "oof_accuracy": 0.760578,
+      "oof_precision": 0.55814,
+      "oof_recall": 0.380952,
+      "oof_f1": 0.45283,
+      "oof_confusion_matrix": [
+        [
+          641,
+          76
+        ],
+        [
+          156,
+          96
+        ]
+      ]
+    },
+    {
+      "threshold": 0.62,
+      "oof_accuracy": 0.762642,
+      "oof_precision": 0.567901,
+      "oof_recall": 0.365079,
+      "oof_f1": 0.444444,
+      "oof_confusion_matrix": [
+        [
+          647,
+          70
+        ],
+        [
+          160,
+          92
+        ]
+      ]
+    },
+    {
+      "threshold": 0.63,
+      "oof_accuracy": 0.763674,
+      "oof_precision": 0.573248,
+      "oof_recall": 0.357143,
+      "oof_f1": 0.440098,
+      "oof_confusion_matrix": [
+        [
+          650,
+          67
+        ],
+        [
+          162,
+          90
+        ]
+      ]
+    },
+    {
+      "threshold": 0.64,
+      "oof_accuracy": 0.764706,
+      "oof_precision": 0.581081,
+      "oof_recall": 0.34127,
+      "oof_f1": 0.43,
+      "oof_confusion_matrix": [
+        [
+          655,
+          62
+        ],
+        [
+          166,
+          86
+        ]
+      ]
+    },
+    {
+      "threshold": 0.65,
+      "oof_accuracy": 0.765738,
+      "oof_precision": 0.587413,
+      "oof_recall": 0.333333,
+      "oof_f1": 0.425316,
+      "oof_confusion_matrix": [
+        [
+          658,
+          59
+        ],
+        [
+          168,
+          84
+        ]
+      ]
+    },
+    {
+      "threshold": 0.66,
+      "oof_accuracy": 0.769866,
+      "oof_precision": 0.605839,
+      "oof_recall": 0.329365,
+      "oof_f1": 0.426735,
+      "oof_confusion_matrix": [
+        [
+          663,
+          54
+        ],
+        [
+          169,
+          83
+        ]
+      ]
+    },
+    {
+      "threshold": 0.67,
+      "oof_accuracy": 0.769866,
+      "oof_precision": 0.614173,
+      "oof_recall": 0.309524,
+      "oof_f1": 0.411609,
+      "oof_confusion_matrix": [
+        [
+          668,
+          49
+        ],
+        [
+          174,
+          78
+        ]
+      ]
+    },
+    {
+      "threshold": 0.68,
+      "oof_accuracy": 0.76677,
+      "oof_precision": 0.606557,
+      "oof_recall": 0.293651,
+      "oof_f1": 0.395722,
+      "oof_confusion_matrix": [
+        [
+          669,
+          48
+        ],
+        [
+          178,
+          74
+        ]
+      ]
+    },
+    {
+      "threshold": 0.69,
+      "oof_accuracy": 0.764706,
+      "oof_precision": 0.603448,
+      "oof_recall": 0.277778,
+      "oof_f1": 0.380435,
+      "oof_confusion_matrix": [
+        [
+          671,
+          46
+        ],
+        [
+          182,
+          70
+        ]
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "oof_accuracy": 0.767802,
+      "oof_precision": 0.621622,
+      "oof_recall": 0.27381,
+      "oof_f1": 0.380165,
+      "oof_confusion_matrix": [
+        [
+          675,
+          42
+        ],
+        [
+          183,
+          69
+        ]
+      ]
+    },
+    {
+      "threshold": 0.71,
+      "oof_accuracy": 0.768834,
+      "oof_precision": 0.642857,
+      "oof_recall": 0.25,
+      "oof_f1": 0.36,
+      "oof_confusion_matrix": [
+        [
+          682,
+          35
+        ],
+        [
+          189,
+          63
+        ]
+      ]
+    },
+    {
+      "threshold": 0.72,
+      "oof_accuracy": 0.770898,
+      "oof_precision": 0.666667,
+      "oof_recall": 0.238095,
+      "oof_f1": 0.350877,
+      "oof_confusion_matrix": [
+        [
+          687,
+          30
+        ],
+        [
+          192,
+          60
+        ]
+      ]
+    },
+    {
+      "threshold": 0.73,
+      "oof_accuracy": 0.773994,
+      "oof_precision": 0.694118,
+      "oof_recall": 0.234127,
+      "oof_f1": 0.350148,
+      "oof_confusion_matrix": [
+        [
+          691,
+          26
+        ],
+        [
+          193,
+          59
+        ]
+      ]
+    },
+    {
+      "threshold": 0.74,
+      "oof_accuracy": 0.77193,
+      "oof_precision": 0.696203,
+      "oof_recall": 0.218254,
+      "oof_f1": 0.332326,
+      "oof_confusion_matrix": [
+        [
+          693,
+          24
+        ],
+        [
+          197,
+          55
+        ]
+      ]
+    },
+    {
+      "threshold": 0.75,
+      "oof_accuracy": 0.772962,
+      "oof_precision": 0.710526,
+      "oof_recall": 0.214286,
+      "oof_f1": 0.329268,
+      "oof_confusion_matrix": [
+        [
+          695,
+          22
+        ],
+        [
+          198,
+          54
+        ]
+      ]
+    },
+    {
+      "threshold": 0.76,
+      "oof_accuracy": 0.773994,
+      "oof_precision": 0.726027,
+      "oof_recall": 0.210317,
+      "oof_f1": 0.326154,
+      "oof_confusion_matrix": [
+        [
+          697,
+          20
+        ],
+        [
+          199,
+          53
+        ]
+      ]
+    },
+    {
+      "threshold": 0.77,
+      "oof_accuracy": 0.773994,
+      "oof_precision": 0.73913,
+      "oof_recall": 0.202381,
+      "oof_f1": 0.317757,
+      "oof_confusion_matrix": [
+        [
+          699,
+          18
+        ],
+        [
+          201,
+          51
+        ]
+      ]
+    },
+    {
+      "threshold": 0.78,
+      "oof_accuracy": 0.775026,
+      "oof_precision": 0.774194,
+      "oof_recall": 0.190476,
+      "oof_f1": 0.305732,
+      "oof_confusion_matrix": [
+        [
+          703,
+          14
+        ],
+        [
+          204,
+          48
+        ]
+      ]
+    },
+    {
+      "threshold": 0.79,
+      "oof_accuracy": 0.775026,
+      "oof_precision": 0.793103,
+      "oof_recall": 0.18254,
+      "oof_f1": 0.296774,
+      "oof_confusion_matrix": [
+        [
+          705,
+          12
+        ],
+        [
+          206,
+          46
+        ]
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "oof_accuracy": 0.769866,
+      "oof_precision": 0.773585,
+      "oof_recall": 0.162698,
+      "oof_f1": 0.268852,
+      "oof_confusion_matrix": [
+        [
+          705,
+          12
+        ],
+        [
+          211,
+          41
+        ]
+      ]
+    },
+    {
+      "threshold": 0.81,
+      "oof_accuracy": 0.76677,
+      "oof_precision": 0.76,
+      "oof_recall": 0.150794,
+      "oof_f1": 0.251656,
+      "oof_confusion_matrix": [
+        [
+          705,
+          12
+        ],
+        [
+          214,
+          38
+        ]
+      ]
+    },
+    {
+      "threshold": 0.82,
+      "oof_accuracy": 0.763674,
+      "oof_precision": 0.810811,
+      "oof_recall": 0.119048,
+      "oof_f1": 0.207612,
+      "oof_confusion_matrix": [
+        [
+          710,
+          7
+        ],
+        [
+          222,
+          30
+        ]
+      ]
+    },
+    {
+      "threshold": 0.83,
+      "oof_accuracy": 0.760578,
+      "oof_precision": 0.794118,
+      "oof_recall": 0.107143,
+      "oof_f1": 0.188811,
+      "oof_confusion_matrix": [
+        [
+          710,
+          7
+        ],
+        [
+          225,
+          27
+        ]
+      ]
+    },
+    {
+      "threshold": 0.84,
+      "oof_accuracy": 0.760578,
+      "oof_precision": 0.833333,
+      "oof_recall": 0.099206,
+      "oof_f1": 0.177305,
+      "oof_confusion_matrix": [
+        [
+          712,
+          5
+        ],
+        [
+          227,
+          25
+        ]
+      ]
+    },
+    {
+      "threshold": 0.85,
+      "oof_accuracy": 0.760578,
+      "oof_precision": 0.884615,
+      "oof_recall": 0.09127,
+      "oof_f1": 0.165468,
+      "oof_confusion_matrix": [
+        [
+          714,
+          3
+        ],
+        [
+          229,
+          23
+        ]
+      ]
+    },
+    {
+      "threshold": 0.86,
+      "oof_accuracy": 0.759546,
+      "oof_precision": 0.88,
+      "oof_recall": 0.087302,
+      "oof_f1": 0.158845,
+      "oof_confusion_matrix": [
+        [
+          714,
+          3
+        ],
+        [
+          230,
+          22
+        ]
+      ]
+    },
+    {
+      "threshold": 0.87,
+      "oof_accuracy": 0.755418,
+      "oof_precision": 0.857143,
+      "oof_recall": 0.071429,
+      "oof_f1": 0.131868,
+      "oof_confusion_matrix": [
+        [
+          714,
+          3
+        ],
+        [
+          234,
+          18
+        ]
+      ]
+    },
+    {
+      "threshold": 0.88,
+      "oof_accuracy": 0.754386,
+      "oof_precision": 0.85,
+      "oof_recall": 0.06746,
+      "oof_f1": 0.125,
+      "oof_confusion_matrix": [
+        [
+          714,
+          3
+        ],
+        [
+          235,
+          17
+        ]
+      ]
+    },
+    {
+      "threshold": 0.89,
+      "oof_accuracy": 0.75129,
+      "oof_precision": 0.823529,
+      "oof_recall": 0.055556,
+      "oof_f1": 0.104089,
+      "oof_confusion_matrix": [
+        [
+          714,
+          3
+        ],
+        [
+          238,
+          14
+        ]
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "oof_accuracy": 0.75129,
+      "oof_precision": 0.823529,
+      "oof_recall": 0.055556,
+      "oof_f1": 0.104089,
+      "oof_confusion_matrix": [
+        [
+          714,
+          3
+        ],
+        [
+          238,
+          14
+        ]
+      ]
+    },
+    {
+      "threshold": 0.91,
+      "oof_accuracy": 0.750258,
+      "oof_precision": 0.857143,
+      "oof_recall": 0.047619,
+      "oof_f1": 0.090226,
+      "oof_confusion_matrix": [
+        [
+          715,
+          2
+        ],
+        [
+          240,
+          12
+        ]
+      ]
+    },
+    {
+      "threshold": 0.92,
+      "oof_accuracy": 0.749226,
+      "oof_precision": 0.909091,
+      "oof_recall": 0.039683,
+      "oof_f1": 0.076046,
+      "oof_confusion_matrix": [
+        [
+          716,
+          1
+        ],
+        [
+          242,
+          10
+        ]
+      ]
+    },
+    {
+      "threshold": 0.93,
+      "oof_accuracy": 0.747162,
+      "oof_precision": 0.888889,
+      "oof_recall": 0.031746,
+      "oof_f1": 0.061303,
+      "oof_confusion_matrix": [
+        [
+          716,
+          1
+        ],
+        [
+          244,
+          8
+        ]
+      ]
+    },
+    {
+      "threshold": 0.94,
+      "oof_accuracy": 0.744066,
+      "oof_precision": 0.833333,
+      "oof_recall": 0.019841,
+      "oof_f1": 0.03876,
+      "oof_confusion_matrix": [
+        [
+          716,
+          1
+        ],
+        [
+          247,
+          5
+        ]
+      ]
+    },
+    {
+      "threshold": 0.95,
+      "oof_accuracy": 0.744066,
+      "oof_precision": 1.0,
+      "oof_recall": 0.015873,
+      "oof_f1": 0.03125,
+      "oof_confusion_matrix": [
+        [
+          717,
+          0
+        ],
+        [
+          248,
+          4
+        ]
+      ]
+    }
+  ]
+}

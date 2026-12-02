@@ -10,10 +10,10 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.utils import (  # noqa: E402
     DEFAULT_RISK_THRESHOLDS,
     MODELS_DIR,
-    PROCESSED_DATASET_PATH,
     RAW_DATASET_PATH,
     load_json,
 )
@@ -24,6 +24,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+require_ready()
 
 st.markdown(
     """
@@ -119,7 +120,7 @@ def main() -> None:
                 },
             ]
         )
-        st.dataframe(info, use_container_width=True, hide_index=True)
+        st.dataframe(info, width="stretch", hide_index=True)
         st.caption(
             "Fixed random seed = 42. Final test set is never used for tuning or "
             "risk-threshold selection."

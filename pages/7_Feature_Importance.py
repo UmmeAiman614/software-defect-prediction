@@ -10,9 +10,11 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.utils import EVALUATION_DIR, FIGURES_DIR  # noqa: E402
 
 st.set_page_config(page_title="Feature Importance", page_icon="🧬", layout="wide")
+require_ready()
 st.title("🧬 Feature Importance")
 
 importance_path = EVALUATION_DIR / "feature_importance.csv"
@@ -24,10 +26,10 @@ if not importance_path.exists():
 
 importance = pd.read_csv(importance_path)
 st.subheader("Most influential software metrics")
-st.dataframe(importance.head(21).round(6), use_container_width=True, hide_index=True)
+st.dataframe(importance.head(21).round(6), width="stretch", hide_index=True)
 
 if figure_path.exists():
-    st.image(str(figure_path), use_column_width=True)
+    st.image(str(figure_path), width="stretch")
 
 st.subheader("How to interpret this")
 st.markdown(

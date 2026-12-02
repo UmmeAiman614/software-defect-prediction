@@ -9,7 +9,6 @@ import matplotlib
 matplotlib.use("Agg")  # headless-safe; the Streamlit app creates its own charts
 
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 import seaborn as sns
 

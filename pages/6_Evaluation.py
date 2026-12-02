@@ -10,9 +10,11 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.app_setup import require_ready  # noqa: E402
 from src.utils import EVALUATION_RESULTS_PATH, ERROR_ANALYSIS_PATH, FIGURES_DIR, load_json  # noqa: E402
 
 st.set_page_config(page_title="Evaluation", page_icon="📈", layout="wide")
+require_ready()
 st.title("📈 Model Evaluation")
 
 if not EVALUATION_RESULTS_PATH.exists():
@@ -37,7 +39,7 @@ for name, metrics in results["models"].items():
             "ROC AUC": metrics["roc_auc"],
         }
     )
-st.dataframe(pd.DataFrame(rows).round(4), use_container_width=True, hide_index=True)
+st.dataframe(pd.DataFrame(rows).round(4), width="stretch", hide_index=True)
 
 st.caption(
     "Accuracy alone is misleading on an imbalanced dataset. Recall and F1 for "
@@ -48,7 +50,7 @@ st.subheader("2. Confusion Matrices")
 for name in results["models"]:
     image = FIGURES_DIR / f"confusion_matrix_{name}.png"
     if image.exists():
-        st.image(str(image), caption=name.replace("_", " ").title(), use_column_width=True)
+        st.image(str(image), caption=name.replace("_", " ").title(), width="stretch")
     with st.expander(f"Classification report - {name.replace('_', ' ').title()}"):
         report = results["models"][name]["classification_report"]
         st.json(report)
@@ -56,7 +58,7 @@ for name in results["models"]:
 st.subheader("3. Random Forest Feature Importance")
 image = FIGURES_DIR / "feature_importance.png"
 if image.exists():
-    st.image(str(image), use_column_width=True)
+    st.image(str(image), width="stretch")
 st.caption(
     "Impurity-based importance does **not** establish causation; correlated "
     "metrics can split importance between features."
@@ -67,7 +69,7 @@ summary = results["error_analysis_summary"]
 st.json(summary)
 if ERROR_ANALYSIS_PATH.exists():
     errors = pd.read_csv(ERROR_ANALYSIS_PATH)
-    st.dataframe(errors, use_container_width=True)
+    st.dataframe(errors, width="stretch")
     st.caption(
         f"Showing {summary['reported_examples']} of "
         f"{summary['total_misclassified_test_modules']} genuinely misclassified "

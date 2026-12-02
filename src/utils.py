@@ -24,6 +24,15 @@ MODEL_METADATA_PATH = MODELS_DIR / "model_metadata.json"
 EVALUATION_RESULTS_PATH = EVALUATION_DIR / "evaluation_results.json"
 ERROR_ANALYSIS_PATH = REPORTS_DIR / "error_analysis.csv"
 
+# Verified source of the primary dataset (see data/README.md).
+DATASET_DOWNLOAD_URL = (
+    "https://raw.githubusercontent.com/ApoorvaKrisna/"
+    "NASA-promise-dataset-repository/main/kc1.csv"
+)
+EXPECTED_DATASET_SHA256 = (
+    "bdc2221d5490243bd033baaf35a1a906a460cd88a54444dfe8be92aba430e798"
+)
+
 # --------------------------------------------------------------------------- #
 # Dataset / model constants
 # --------------------------------------------------------------------------- #

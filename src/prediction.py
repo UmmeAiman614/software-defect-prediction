@@ -2,20 +2,12 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import joblib
 import numpy as np
 import pandas as pd
 
 from .risk_analysis import annotate_predictions
-from .utils import (
-    MODELS_DIR,
-    POSITIVE_LABEL,
-    NEGATIVE_LABEL,
-    TARGET_COLUMN,
-    map_label,
-)
+from .utils import MODELS_DIR, TARGET_COLUMN, map_label
 
 MODEL_FILES = {
     "decision_tree": MODELS_DIR / "decision_tree.joblib",
@@ -102,14 +94,13 @@ def validate_prediction_data(
     non_numeric_columns: list[str] = []
     for column in feature_names:
         converted = pd.to_numeric(features[column], errors="coerce")
-        original_numeric = pd.to_numeric(features[column], errors="coerce")
         # A cell is truly invalid when the original value was not missing but
         # still could not be converted to a number.
         invalid = features[column].notna() & converted.isna()
-        if invalid.any() or original_numeric.isna().any():
-            # Missing cells are checked separately below.
-            if invalid.any():
-                non_numeric_columns.append(f"{column} ({int(invalid.sum())} cell(s))")
+        # Missing cells are checked separately below; only non-missing,
+        # non-convertible values are rejected here.
+        if invalid.any():
+            non_numeric_columns.append(f"{column} ({int(invalid.sum())} cell(s))")
         features[column] = converted
 
     if non_numeric_columns:
