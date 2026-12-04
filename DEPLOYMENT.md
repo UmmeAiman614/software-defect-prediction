@@ -61,8 +61,9 @@ Tests covering these paths are in `tests/test_bootstrap.py` (9 tests, all
 passing). A full fresh-clone simulation was also executed: a temporary folder
 containing only `app.py`, `src/`, `pages/` and `requirements.txt` (no dataset,
 no models, no reports) started successfully, downloaded and verified the CSV,
-generated all model/evaluation artifacts and 8 figures, and produced an
-`evaluation_results.json` byte-for-byte identical to the original.
+generated all model/evaluation artifacts and 9 figures (including the ROC
+curve), and produced an `evaluation_results.json` byte-for-byte identical to
+the original.
 
 ---
 
@@ -75,7 +76,8 @@ Before pushing, make sure the repository contains:
 ```
 app.py
 requirements.txt
-src/                 (including bootstrap.py and app_setup.py)
+.streamlit/config.toml
+src/                 (including bootstrap.py, app_setup.py, theme.py and ui.py)
 pages/
 data/README.md
 demo_data/
@@ -140,7 +142,9 @@ Open the app and check:
 
 - Home page lists the real model metadata and dataset counts;
 - *Dataset Analysis* shows 2,109 raw rows / 1,212 deduplicated rows;
-- *Evaluation* shows Random Forest F1 `0.4306` and recall `0.4921`;
+- *Evaluation* shows Random Forest F1 `0.4306`, recall `0.4921`, and the ROC
+  curve artifact;
+- *Dataset Upload* offers a downloadable genuine sample CSV;
 - *Bug Prediction* + `demo_data/batch_prediction_sample.csv` → 20 predictions
   and a working download button.
 
@@ -216,6 +220,10 @@ sha256sum data/raw/kc1.csv
 
 ## 7. Deployment status
 
-**Pending — requires student action.** No GitHub remote was added, no commit
-was created by the audit, no push was performed, and no Streamlit Cloud app
-was deployed. The repository is ready for the steps in Sections 3 and 4 above.
+The original application is deployed on Streamlit Community Cloud at:
+
+<https://ummeaiman614-software-defect-prediction-app-axhglb.streamlit.app/>
+
+The current UI/test improvements are **local, uncommitted changes**. They have
+not been pushed and the deployed app has not been redeployed. Pushing and
+redeploying require the repository owner's explicit approval.

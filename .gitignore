@@ -53,3 +53,4 @@ reports/evaluation/*
 
 # Unrelated Android project kept locally; not part of this deployment
 ExpenseEase/
+ExpenseEase-source.zip

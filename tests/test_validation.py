@@ -64,3 +64,11 @@ def test_infinite_values_rejected():
     frame.loc[0, "n"] = float("inf")
     with pytest.raises(PredictionValidationError, match="Infinite"):
         validate_prediction_data(frame, FEATURES)
+
+
+def test_negative_values_pass_with_warning():
+    frame = pd.DataFrame({f: [1.0] for f in FEATURES})
+    frame.loc[0, "loc"] = -5.0
+    features, warnings = validate_prediction_data(frame, FEATURES)
+    assert features.loc[0, "loc"] == -5.0
+    assert any("Negative metric value" in warning for warning in warnings)

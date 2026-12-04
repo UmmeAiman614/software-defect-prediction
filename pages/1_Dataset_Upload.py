@@ -12,93 +12,164 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.app_setup import require_ready  # noqa: E402
+from src.csv_utils import CsvUploadError, read_csv_bytes, sample_prediction_csv_bytes  # noqa: E402
 from src.prediction import load_feature_names, validate_prediction_data  # noqa: E402
-from src.utils import RAW_DATASET_PATH  # noqa: E402
+from src.ui import apply_theme, empty_state, page_header, render_sidebar, section_header  # noqa: E402
+from src.utils import MODEL_METADATA_PATH, RAW_DATASET_PATH  # noqa: E402
 
 st.set_page_config(page_title="Dataset Upload", page_icon="📤", layout="wide")
+apply_theme()
 require_ready()
-st.title("📤 Dataset Upload & Validation")
-st.write(
-    "Upload a CSV of software metrics. The file must contain the same "
-    "metric columns used when the models were trained. The target column "
-    "`defects` is not accepted for prediction."
+render_sidebar()
+
+page_header(
+    "Dataset Upload & Validation",
+    "Upload a CSV of software metrics. The file must contain the same 21 metric "
+    "columns used when the models were trained. The target column `defects` is "
+    "not accepted for prediction because it would leak the answer.",
+    icon="📤",
 )
 
-features = load_feature_names() if (Path(__file__).resolve().parent.parent / "models" / "model_metadata.json").exists() else []
+try:
+    features = load_feature_names()
+except Exception as exc:  # metadata should exist after require_ready
+    st.error(f"Could not load feature names: {exc}")
+    st.stop()
 
-with st.expander("Required columns (exact names)"):
-    st.code(", ".join(features) if features else "Run training first to record feature names.")
+section_header(
+    "Before you upload",
+    "Use numeric metric values only. Extra identifier columns such as module_id "
+    "are allowed and are kept for display; they are never used as model features.",
+)
+with st.expander("Required columns (exact names) and a downloadable example", expanded=False):
+    st.code(", ".join(features))
+    sample_bytes = sample_prediction_csv_bytes()
+    if sample_bytes is not None:
+        st.download_button(
+            "⬇️ Download sample metrics CSV",
+            data=sample_bytes,
+            file_name="sample_prediction_modules.csv",
+            mime="text/csv",
+            help="A genuine KC1-derived example with module identifiers and 21 metric columns.",
+        )
+        st.caption(
+            "The sample contains the same 21 feature columns the model expects. "
+            "You can upload it directly on the Bug Prediction, Risk Analysis or "
+            "Testing Priority pages."
+        )
+    else:
+        st.caption("The bundled sample file is not available in this checkout.")
 
-uploaded = st.file_uploader("Choose a CSV file", type=["csv"], accept_multiple_files=False)
+uploaded = st.file_uploader(
+    "Choose a CSV file",
+    type=["csv"],
+    accept_multiple_files=False,
+    help="Plain UTF-8 CSV, up to 25 MB. Do not upload the KC1 file with the `defects` target column.",
+)
 
 col1, col2 = st.columns(2)
 with col1:
     strict = st.checkbox(
         "Reject missing values (strict validation)",
         value=True,
-        help="If disabled, the model pipeline applies median imputation learned from training data.",
+        help="If disabled, the saved model pipeline applies median imputation learned from training data.",
     )
 with col2:
     st.write("")
-    show_raw = st.checkbox("Show raw preview even if validation fails", value=True)
+    show_raw = st.checkbox("Show a raw preview if validation fails", value=True)
 
-if uploaded is not None:
-    st.info(f"File: **{uploaded.name}** · {uploaded.size:,} bytes")
+if uploaded is None:
+    empty_state(
+        "No file uploaded yet",
+        "Upload a metrics CSV above, or load the bundled NASA KC1 dataset below "
+        "to explore the real project data.",
+        icon="📄",
+    )
+else:
+    raw_bytes = b""
     try:
-        if uploaded.size == 0:
-            raise ValueError("The uploaded file is empty.")
-
-        raw_bytes = uploaded.read()
-        try:
-            text_sample = raw_bytes[:512].decode("utf-8").lower()
-        except UnicodeDecodeError as exc:
-            raise ValueError(
-                "The file is not UTF-8 text. Export it as a plain CSV file."
-            ) from exc
-        if "<!doctype" in text_sample or "<html" in text_sample:
-            raise ValueError(
-                "This looks like an HTML page (possibly a download error), not a CSV file."
-            )
-
-        frame = pd.read_csv(io.BytesIO(raw_bytes))
-        if frame.empty:
-            raise ValueError("The CSV contains a header but no data rows.")
-
+        raw_bytes = uploaded.getvalue()
+        st.info(f"File: **{uploaded.name}** · {uploaded.size:,} bytes")
+        frame = read_csv_bytes(raw_bytes)
         checked, warnings = validate_prediction_data(
             frame, features, strict_missing=strict
         )
+
         st.success(
             f"✅ Valid dataset: {len(checked)} modules × {len(checked.columns)} features."
         )
+        summary = st.columns(4)
+        summary[0].metric("Modules", f"{len(frame):,}")
+        summary[1].metric("Required features", f"{len(features)}")
+        summary[2].metric("Missing cells", f"{int(checked.isna().sum().sum()):,}")
+        summary[3].metric("File size", f"{uploaded.size / 1024:.1f} KB")
+
         for warning in warnings:
             st.warning(warning)
 
+        extra_columns = [column for column in frame.columns if column not in features]
+        if extra_columns:
+            st.caption(
+                "Extra columns kept for display only (not used as features): "
+                + ", ".join(f"`{column}`" for column in extra_columns)
+            )
+
         st.session_state["uploaded_prediction_frame"] = frame
         st.session_state["uploaded_prediction_name"] = uploaded.name
-        st.subheader("Preview")
+        # Make the uploaded table available to Dataset Analysis as well.
+        st.session_state["analysis_frame"] = frame.copy()
+        st.session_state["analysis_source_name"] = uploaded.name
+
+        section_header("Preview", "The first 10 rows of the uploaded file.")
         st.dataframe(frame.head(10), width="stretch")
-        st.caption(
-            f"Shape: {frame.shape[0]} rows × {frame.shape[1]} columns · "
-            f"Missing cells: {int(frame.isna().sum().sum())}"
+
+        missing = checked.isna().sum().reset_index(name="missing_count")
+        missing = missing[missing["missing_count"] > 0].sort_values(
+            "missing_count", ascending=False
         )
-    except Exception as exc:
+        if missing.empty:
+            st.caption("No missing metric values were found.")
+        else:
+            with st.expander("Missing value details", expanded=True):
+                st.dataframe(missing, width="stretch", hide_index=True)
+
+        st.info(
+            "Next: open **Dataset Analysis** to inspect this file, or **Bug Prediction** "
+            "to score it with the saved Random Forest pipeline."
+        )
+    except (CsvUploadError, ValueError) as exc:
         st.error(f"**Validation failed:** {exc}")
         st.info(
             "Fix the issue above and re-upload. Common problems: wrong file type, "
-            "missing metric columns, text in numeric columns, or empty cells."
+            "missing metric columns, text in numeric columns, empty cells, or the "
+            "target column `defects` being present."
         )
-        if show_raw:
+        if show_raw and raw_bytes:
             try:
-                st.dataframe(pd.read_csv(io.BytesIO(raw_bytes)).head(5), width="stretch")
+                preview = pd.read_csv(io.BytesIO(raw_bytes), nrows=5)
+                st.dataframe(preview, width="stretch")
             except Exception:
-                pass
-else:
-    st.info("No file uploaded yet. You can also use the bundled dataset below.")
+                st.caption("A raw preview could not be rendered for this file.")
+    except Exception as exc:
+        st.error(f"**Unexpected error while reading the file:** {exc}")
+        st.info("Try re-exporting the file as a UTF-8 CSV and upload it again.")
 
+st.divider()
+section_header(
+    "Bundled dataset",
+    "Load the verified NASA KC1 file to explore the real project data without uploading anything.",
+)
 if st.button("Load bundled NASA KC1 dataset for analysis"):
     if RAW_DATASET_PATH.exists():
         bundled = pd.read_csv(RAW_DATASET_PATH)
         st.session_state["analysis_frame"] = bundled
-        st.success(f"Loaded {len(bundled)} real KC1 rows from data/raw/kc1.csv.")
+        st.session_state["analysis_source_name"] = "Bundled NASA KC1 (raw)"
+        st.success(f"Loaded {len(bundled):,} real KC1 rows from `data/raw/kc1.csv`.")
+        st.caption("Open **Dataset Analysis** from the sidebar to inspect this dataset.")
     else:
-        st.error("Bundled dataset not found. Check data/raw/kc1.csv.")
+        st.error("Bundled dataset not found. Check `data/raw/kc1.csv`.")
+
+st.caption(
+    f"Expected feature metadata: `{MODEL_METADATA_PATH.name}`. "
+    "The app never retrains models during upload or prediction."
+)

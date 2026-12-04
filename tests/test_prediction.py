@@ -125,3 +125,20 @@ def test_ten_valid_csv_variants_processed():
         assert results["buggy_probability"].between(0, 1).all()
         processed += 1
     assert processed == 10
+
+
+def test_downloadable_sample_matches_offline_model():
+    """The bundled sample CSV must score exactly like direct model input."""
+    from src.csv_utils import SAMPLE_PREDICTION_PATH
+
+    sample = pd.read_csv(SAMPLE_PREDICTION_PATH)
+    features = load_feature_names()
+    assert set(features).issubset(sample.columns)
+    assert "defects" not in sample.columns
+
+    model = load_model("random_forest")
+    expected = model.predict_proba(sample[features])[:, 1]
+    results, warnings = predict_batch(model, sample, features)
+    assert warnings == []
+    assert len(results) == len(sample)
+    assert (results["buggy_probability"].to_numpy() - expected).__abs__().max() < 1e-6

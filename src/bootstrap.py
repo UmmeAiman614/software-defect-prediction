@@ -76,6 +76,7 @@ def _required_artifacts() -> list[Path]:
         FIGURES_DIR / "confusion_matrix_random_forest.png",
         FIGURES_DIR / "feature_importance.png",
         FIGURES_DIR / "model_comparison.png",
+        FIGURES_DIR / "roc_curve.png",
     ]
 
 

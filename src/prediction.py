@@ -110,6 +110,19 @@ def validate_prediction_data(
             + ". All software metrics must be numeric."
         )
 
+    negative_counts = {
+        column: int((features[column] < 0).sum())
+        for column in feature_names
+        if (features[column] < 0).any()
+    }
+    if negative_counts:
+        warnings.append(
+            "Negative metric value(s) found in: "
+            + ", ".join(f"{column} ({count})" for column, count in negative_counts.items())
+            + ". NASA KC1 software metrics are normally non-negative; "
+            "predictions for this row may be unreliable."
+        )
+
     missing_count = int(features.isna().sum().sum())
     if missing_count:
         columns_with_missing = [

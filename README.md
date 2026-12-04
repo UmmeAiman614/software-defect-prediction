@@ -117,6 +117,8 @@ software-defect-prediction/
 ├── README.md
 ├── DEPLOYMENT.md                  # Streamlit Cloud + local deployment guide
 ├── .gitignore
+├── .streamlit/
+│   └── config.toml                # light theme (navy, beige, off-white)
 ├── data/
 │   ├── raw/kc1.csv                # unchanged downloaded dataset
 │   ├── processed/                 # cleaned dataset (generated)
@@ -134,18 +136,21 @@ software-defect-prediction/
 ├── src/
 │   ├── bootstrap.py               # verified download + first-run training
 │   ├── app_setup.py               # cached Streamlit bootstrap wrapper
+│   ├── theme.py                   # shared colour palette
+│   ├── ui.py                      # theme CSS and presentation helpers
+│   ├── csv_utils.py               # safe upload parsing + sample CSV
 │   ├── data_loader.py             # loading + structural validation
 │   ├── preprocessing.py           # cleaning, target mapping, pipelines, split
 │   ├── eda.py                     # real figures & statistics
 │   ├── train.py                   # DT + tuned RF, orchestration entry point
-│   ├── evaluate.py                # one-shot test evaluation & reports
+│   ├── evaluate.py                # one-shot test evaluation, ROC & reports
 │   ├── prediction.py              # saved-model loading, validation, prediction
 │   ├── risk_analysis.py           # configurable risk engine
 │   ├── utils.py                   # paths, constants, helpers
 │   └── __init__.py
-├── pages/                         # eight Streamlit pages
+├── pages/                         # eight Streamlit analysis pages
 ├── reports/
-│   ├── figures/                   # generated PNG charts
+│   ├── figures/                   # generated PNG charts (incl. ROC curve)
 │   ├── evaluation/                # JSON/CSV evaluation artifacts
 │   ├── error_analysis.csv
 │   ├── FINAL_AUDIT_REPORT.md
@@ -154,7 +159,7 @@ software-defect-prediction/
 │   ├── PRESENTATION_OUTLINE.md
 │   ├── VIVA_PREPARATION.md
 │   └── screenshots/               # genuine captures (see demo guide)
-└── tests/                         # pytest suites
+└── tests/                         # pytest suites (unit + AppTest page tests)
 ```
 
 ## 7. Models and Methodology
@@ -247,8 +252,9 @@ secondary result, not substituted into the primary evaluation or the app.
 | Batch of 1,000 rows | ≤ 10 s | 0.108 s (3 runs) | ✅ |
 | Valid CSV variants | 10/10 | 10/10 passed | ✅ |
 | Offline-vs-app prediction agreement | 20/20 | 20/20 exact (tests) | ✅ |
-| Invalid input cases | 5/5 | 5/5 clear errors (tests) | ✅ |
+| Invalid input cases | 5 categories × 4 upload pages | 20/20 clear errors (tests) | ✅ |
 | Streamlit pages executing | 9/9 | 9/9 via `AppTest` | ✅ |
+| Upload-page interaction tests | all upload pages | valid sample + invalid cases pass | ✅ |
 
 ## 9. Running the Application
 
@@ -258,8 +264,22 @@ streamlit run app.py
 ```
 
 Open the URL printed in the terminal (normally <http://localhost:8501>). The
-sidebar contains the eight analysis pages. The app **loads saved pipelines** and
-never retrains at startup.
+sidebar contains the Home page and the eight analysis pages. The app **loads
+saved pipelines** and never retrains at startup.
+
+### Presentation and responsive layout
+
+The interface uses one consistent light theme: navy (`#123458`), beige
+(`#D4C9BE`), off-white (`#F1EFEC`), white cards and dark text. The palette lives
+in `src/theme.py`, the Streamlit CSS and reusable page components live in
+`src/ui.py`, and `.streamlit/config.toml` sets the matching base theme. Charts
+use the same palette offline (in `reports/figures/`) and online.
+
+Page headers, metric cards, data tables, buttons, tabs and empty states share
+the same styling. The layout is responsive: the page container widens on
+desktop and reduces padding/font size below 760 px, while Streamlit collapses
+the sidebar on mobile as usual. No data or result is hidden at smaller widths;
+wide tables remain horizontally scrollable.
 
 ### Uploading a dataset for prediction
 
@@ -277,6 +297,13 @@ Automated checks in `tests/test_prediction.py` measure:
 - single prediction latency (target ≤ 3 s),
 - 1,000-row batch latency (target ≤ 10 s),
 - exact agreement between app predictions and direct offline model output.
+
+`tests/test_app_pages.py` also executes all nine pages through Streamlit's
+`AppTest`, uploads the genuine sample CSV to every upload-driven page, and
+checks that empty files, missing columns, header-only files, target-column
+leakage, non-numeric values and HTML downloads fail with clear messages rather
+than exceptions. `tests/test_csv_utils.py` covers UTF-8 BOM handling and the
+downloadable sample file.
 
 ## 10. Risk Engine
 

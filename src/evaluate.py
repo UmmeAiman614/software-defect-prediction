@@ -20,8 +20,10 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     roc_auc_score,
+    roc_curve,
 )
 
+from .theme import ACCENT, BEIGE, BROWN, NAVY, TEAL, TEXT, WHITE
 from .utils import (
     EVALUATION_DIR,
     EVALUATION_RESULTS_PATH,
@@ -69,20 +71,41 @@ def compute_metrics(y_true, y_pred, y_prob) -> dict[str, Any]:
     }
 
 
+def _style_axis(ax) -> None:
+    """Apply the shared light chart style without importing Streamlit."""
+    ax.figure.patch.set_facecolor(WHITE)
+    ax.set_facecolor(WHITE)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color("#D8D2CB")
+    ax.grid(axis="y", color="#E6E1DA", linewidth=0.8, alpha=0.85)
+    ax.set_axisbelow(True)
+    ax.tick_params(colors=TEXT, labelsize=9)
+    ax.title.set_color(NAVY)
+    ax.xaxis.label.set_color(TEXT)
+    ax.yaxis.label.set_color(TEXT)
+
+
 def _plot_confusion_matrix(matrix: list[list[int]], title: str, filename: str) -> None:
     fig, ax = plt.subplots(figsize=(5.5, 4.5))
     sns.heatmap(
         np.array(matrix),
         annot=True,
         fmt="d",
-        cmap="Blues",
+        cmap=sns.light_palette(NAVY, as_cmap=True),
         xticklabels=[NEGATIVE_LABEL, POSITIVE_LABEL],
         yticklabels=[NEGATIVE_LABEL, POSITIVE_LABEL],
         ax=ax,
+        cbar_kws={"label": "Modules"},
+        annot_kws={"fontsize": 13, "fontweight": "bold"},
+        linewidths=1,
+        linecolor=WHITE,
     )
-    ax.set_xlabel("Predicted")
-    ax.set_ylabel("Actual")
+    ax.set_xlabel("Predicted class")
+    ax.set_ylabel("Actual class")
     ax.set_title(title)
+    ax.tick_params(colors=TEXT)
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / filename)
     plt.close(fig)
@@ -91,12 +114,24 @@ def _plot_confusion_matrix(matrix: list[list[int]], title: str, filename: str) -
 def _plot_comparison(comparison: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(9, 5))
     metrics = ["accuracy", "precision", "recall", "f1", "roc_auc"]
-    comparison[metrics].plot(kind="bar", ax=ax)
+    comparison[metrics].plot(
+        kind="bar",
+        ax=ax,
+        color=[NAVY, ACCENT, BEIGE, TEAL, BROWN],
+        width=0.78,
+        edgecolor=WHITE,
+    )
+    _style_axis(ax)
     ax.set_title("Decision Tree vs Random Forest - Held-Out Test Set")
     ax.set_ylabel("Score")
     ax.set_ylim(0, 1.05)
-    ax.set_xticklabels(comparison["model"], rotation=0)
-    ax.legend(loc="lower right", fontsize=8)
+    ax.set_xticks(range(len(comparison)))
+    ax.set_xticklabels(
+        [str(name).replace("_", " ").title() for name in comparison["model"]],
+        rotation=0,
+        color=TEXT,
+    )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=5, fontsize=8, frameon=False)
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "model_comparison.png")
     plt.close(fig)
@@ -107,7 +142,10 @@ def _plot_feature_importance(model, feature_names: list[str]) -> pd.DataFrame:
     importances = forest.feature_importances_
     series = pd.Series(importances, index=feature_names).sort_values(ascending=False)
     fig, ax = plt.subplots(figsize=(9, 6))
-    series.head(15).plot(kind="barh", ax=ax, color="#2980b9")
+    series.head(15).plot(kind="barh", ax=ax, color=NAVY, edgecolor=WHITE)
+    _style_axis(ax)
+    ax.grid(axis="x", color="#E6E1DA", linewidth=0.8, alpha=0.85)
+    ax.grid(axis="y", visible=False)
     ax.invert_yaxis()
     ax.set_title("Random Forest - Top 15 Feature Importances (mean decrease in impurity)")
     ax.set_xlabel("Importance")
@@ -115,6 +153,35 @@ def _plot_feature_importance(model, feature_names: list[str]) -> pd.DataFrame:
     fig.savefig(FIGURES_DIR / "feature_importance.png")
     plt.close(fig)
     return series.reset_index(name="importance").rename(columns={"index": "feature"})
+
+
+def _plot_roc_curves(models, X_test, y_test) -> None:
+    """Save a real ROC curve for each model using the held-out test set."""
+    fig, ax = plt.subplots(figsize=(6.6, 5.2))
+    colours = [NAVY, ACCENT]
+    for (name, model), colour in zip(models.items(), colours):
+        probabilities = model.predict_proba(X_test)[:, 1]
+        fpr, tpr, _ = roc_curve(y_test, probabilities)
+        auc_value = roc_auc_score(y_test, probabilities)
+        ax.plot(
+            fpr,
+            tpr,
+            label=f"{name.replace('_', ' ').title()} (AUC = {auc_value:.3f})",
+            color=colour,
+            linewidth=2.4,
+        )
+    ax.plot([0, 1], [0, 1], linestyle="--", color=BEIGE, linewidth=1.5, label="Chance")
+    _style_axis(ax)
+    ax.grid(axis="both", color="#E6E1DA", linewidth=0.8, alpha=0.85)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel("False positive rate")
+    ax.set_ylabel("True positive rate")
+    ax.set_title("ROC Curves - Held-Out Test Set")
+    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "roc_curve.png")
+    plt.close(fig)
 
 
 def build_error_analysis(
@@ -183,6 +250,7 @@ def evaluate_models(
     )
     comparison.to_csv(EVALUATION_DIR / "model_comparison.csv", index=False)
     _plot_comparison(comparison)
+    _plot_roc_curves(models, X_test, y_test)
 
     best_name = max(results, key=lambda n: results[n]["f1"])
     best_model = models[best_name]

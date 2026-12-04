@@ -5,6 +5,13 @@
 **Project path:** `/home/umme/software-defect-prediction`  
 **Audit type:** independent inspection + actual execution, no fabricated results
 
+> **Post-audit update (2026-12-04):** A UI/UX and upload-validation pass was
+> applied on top of this audit. The current code has 79 passing tests, a shared
+> light theme, downloadable sample CSVs, page-level upload tests and a real ROC
+> curve artifact. The dataset, methodology, model selection and evaluation
+> metrics are unchanged. See `README.md` and `DEPLOYMENT.md` for the current
+> state. This report remains the record of the earlier baseline audit.
+
 ---
 
 ## 1. Project overview
