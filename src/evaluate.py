@@ -60,14 +60,106 @@ def compute_metrics(y_true, y_pred, y_prob) -> dict[str, Any]:
         output_dict=True,
         zero_division=0,
     )
+    try:
+        # sklearn returns 0.5 when every module receives the same score
+        # (no ranking information); it raises only if y_true has one class.
+        roc_auc = round(float(roc_auc_score(y_true, y_prob)), 6)
+    except ValueError:
+        roc_auc = None
     return {
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 6),
         "precision": round(float(precision_score(y_true, y_pred, pos_label=1, zero_division=0)), 6),
         "recall": round(float(recall_score(y_true, y_pred, pos_label=1, zero_division=0)), 6),
         "f1": round(float(f1_score(y_true, y_pred, pos_label=1, zero_division=0)), 6),
-        "roc_auc": round(float(roc_auc_score(y_true, y_prob)), 6),
+        "roc_auc": roc_auc,
         "confusion_matrix": confusion_matrix(y_true, y_pred, labels=[0, 1]).tolist(),
         "classification_report": _serialisable_report(report),
+    }
+
+
+def compute_majority_baseline(y_train, y_test) -> dict[str, Any]:
+    """Trivial baseline: always predict the majority class learned from training data."""
+    train = np.asarray(y_train)
+    test = np.asarray(y_test)
+    majority = 0 if int((train == 0).sum()) >= int((train == 1).sum()) else 1
+    y_pred = np.full_like(test, majority)
+    y_prob = np.full(len(test), float(majority), dtype="float64")
+    metrics = compute_metrics(test, y_pred, y_prob)
+    predicted_label = NEGATIVE_LABEL if majority == 0 else POSITIVE_LABEL
+    if majority == 0:
+        note = (
+            "Trivial majority-class baseline: always predicts Non-Buggy. "
+            "It can look accurate on imbalanced data but finds zero Buggy modules."
+        )
+    else:
+        note = (
+            "Trivial majority-class baseline: always predicts Buggy. "
+            "It can look accurate when Buggy is the majority, but it makes no "
+            "distinction between individual modules."
+        )
+    metrics["note"] = note
+    metrics["predicted_class"] = predicted_label
+    return metrics
+
+
+def build_risk_capture_analysis(y_true, y_prob, thresholds: dict[str, float] | None = None) -> dict[str, Any]:
+    """Measure how many Buggy modules the risk groups capture vs random selection."""
+    from .utils import DEFAULT_RISK_THRESHOLDS
+
+    thresholds = thresholds or DEFAULT_RISK_THRESHOLDS
+    y = np.asarray(y_true).astype(int).ravel()
+    probabilities = np.asarray(y_prob, dtype=float).ravel()
+    if y.shape != probabilities.shape:
+        raise ValueError("y_true and y_prob must have the same length.")
+    if len(y) == 0:
+        raise ValueError("Cannot analyse an empty test set.")
+
+    low_boundary = float(thresholds["medium_low"])
+    high_boundary = float(thresholds["high_boundary"])
+    total = int(len(y))
+    total_buggy = int(y.sum())
+    prevalence = total_buggy / total
+
+    masks = {
+        "High": probabilities > high_boundary,
+        "Medium": (probabilities >= low_boundary) & (probabilities <= high_boundary),
+        "High + Medium": probabilities >= low_boundary,
+        "Low": probabilities < low_boundary,
+    }
+
+    groups: dict[str, dict[str, Any]] = {}
+    for name, mask in masks.items():
+        selected = int(mask.sum())
+        buggy = int(y[mask].sum())
+        precision = buggy / selected if selected else 0.0
+        groups[name] = {
+            "modules": selected,
+            "buggy_modules": buggy,
+            "capture_rate": round(buggy / total_buggy, 6) if total_buggy else 0.0,
+            "random_capture_rate": round(selected / total, 6),
+            "random_expected_buggy": round(selected * prevalence, 2),
+            "precision": round(precision, 6),
+            "lift_vs_random": round(precision / prevalence, 6) if prevalence else None,
+        }
+
+    return {
+        "test_modules": total,
+        "test_buggy_modules": total_buggy,
+        "prevalence": round(prevalence, 6),
+        "thresholds": {
+            "medium_low": low_boundary,
+            "high_boundary": high_boundary,
+        },
+        "groups": groups,
+        "definition": (
+            "Capture rate = Buggy modules in the group / all Buggy test modules. "
+            "Random capture = group size / test size, the share expected from selecting "
+            "the same number of modules at random. Lift = group precision / prevalence."
+        ),
+        "note": (
+            "Descriptive analysis of the one-shot held-out predictions. The risk "
+            "thresholds were fixed before evaluation and were not tuned on test labels."
+        ),
     }
 
 
@@ -122,7 +214,7 @@ def _plot_comparison(comparison: pd.DataFrame) -> None:
         edgecolor=WHITE,
     )
     _style_axis(ax)
-    ax.set_title("Decision Tree vs Random Forest - Held-Out Test Set")
+    ax.set_title("Model comparison - held-out test set")
     ax.set_ylabel("Score")
     ax.set_ylim(0, 1.05)
     ax.set_xticks(range(len(comparison)))
@@ -200,7 +292,23 @@ def build_error_analysis(
     errors["buggy_probability"] = np.round(np.asarray(y_prob), 6)
     errors = errors.loc[errors["actual_class"] != errors["predicted_class"]].copy()
 
+    def _error_group(row) -> str:
+        """Group errors by direction + probability band, without causal claims."""
+        if row["actual_class"] == POSITIVE_LABEL:
+            if row["buggy_probability"] < 0.30:
+                return "False negative - low probability"
+            return "False negative - near threshold"
+        if row["buggy_probability"] >= 0.80:
+            return "False positive - high confidence"
+        return "False positive - moderate confidence"
+
+    errors["error_group"] = errors.apply(_error_group, axis=1)
+
     total_errors = int(len(errors))
+    group_counts = {
+        str(name): int(count)
+        for name, count in errors["error_group"].value_counts().sort_index().items()
+    }
     errors = errors.sort_values("buggy_probability", ascending=False).head(max_rows)
 
     summary = {
@@ -212,9 +320,11 @@ def build_error_analysis(
         "false_negatives": int(
             ((np.asarray(y_true) == 1) & (np.asarray(y_pred) == 0)).sum()
         ),
+        "error_groups": group_counts,
         "note": (
             "Examples are the most confident mistakes actually made by the "
-            "Random Forest on the held-out test set; none are fabricated."
+            "Random Forest on the held-out test set; none are fabricated. "
+            "Groups describe error direction and confidence, not proven causes."
         ),
     }
     return errors, summary
@@ -226,6 +336,7 @@ def evaluate_models(
     y_test,
     *,
     metadata: dict[str, Any] | None = None,
+    y_train=None,
 ) -> dict[str, Any]:
     """Evaluate saved models once on the test set and save all reports."""
     ensure_directories()
@@ -241,6 +352,11 @@ def evaluate_models(
             f"confusion_matrix_{name}.png",
         )
 
+    majority_baseline: dict[str, Any] = {"included": False}
+    if y_train is not None:
+        majority_metrics = compute_majority_baseline(y_train, y_test)
+        majority_baseline = {"included": True, **majority_metrics}
+
     comparison = pd.DataFrame(
         [
             {"model": name, **{k: v for k, v in result.items()
@@ -252,7 +368,7 @@ def evaluate_models(
     _plot_comparison(comparison)
     _plot_roc_curves(models, X_test, y_test)
 
-    best_name = max(results, key=lambda n: results[n]["f1"])
+    best_name = max(models, key=lambda n: results[n]["f1"])
     best_model = models[best_name]
     feature_importance = _plot_feature_importance(best_model, list(X_test.columns))
     feature_importance.to_csv(EVALUATION_DIR / "feature_importance.csv", index=False)
@@ -263,6 +379,8 @@ def evaluate_models(
         X_test, y_test, best_predictions, best_probabilities, max_rows=10
     )
     errors.to_csv(ERROR_ANALYSIS_PATH, index=False)
+
+    risk_capture = build_risk_capture_analysis(y_test, best_probabilities)
 
     # Overfitting analysis: training-fold CV vs held-out test metrics.
     overfitting: dict[str, Any] = {}
@@ -284,11 +402,15 @@ def evaluate_models(
         "best_model_by_buggy_f1": best_name,
         "feature_importance": feature_importance.to_dict(orient="records"),
         "error_analysis_summary": error_summary,
+        "risk_capture_analysis": risk_capture,
+        "majority_baseline": majority_baseline,
         "overfitting_analysis": overfitting,
         "test_set_rows": int(len(X_test)),
         "evaluation_protocol": (
             "Metrics are computed once on a stratified 20% hold-out that was "
-            "never used for training, hyperparameter tuning or threshold selection."
+            "never used for training, hyperparameter tuning or threshold selection. "
+            "The majority-class baseline is a trivial reference, and the risk-capture "
+            "analysis is descriptive, not used for tuning."
         ),
     }
     save_json(output, EVALUATION_RESULTS_PATH)

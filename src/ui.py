@@ -379,6 +379,41 @@ hr { border-color: rgba(18, 52, 88, 0.12); }
     font-size: 0.76rem;
     font-weight: 600;
 }
+.ui-callout {
+    display: flex;
+    gap: 0.85rem;
+    background: linear-gradient(135deg, #FCFBF9 0%, #F7F4F0 100%);
+    border: 1px solid rgba(18, 52, 88, 0.12);
+    border-left: 5px solid var(--navy);
+    border-radius: 14px;
+    padding: 0.95rem 1.1rem;
+    margin: 0.45rem 0 0.95rem;
+}
+.ui-callout-warning {
+    border-left-color: var(--accent);
+    background: linear-gradient(135deg, #FCF8F5 0%, #F8F0EA 100%);
+}
+.ui-callout-success {
+    border-left-color: #5E7C8B;
+    background: linear-gradient(135deg, #F8FBFC 0%, #F1F6F7 100%);
+}
+.ui-callout-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+    padding-top: 0.08rem;
+}
+.ui-callout-title {
+    color: var(--navy);
+    font-weight: 750;
+    font-size: 0.95rem;
+    margin-bottom: 0.18rem;
+}
+.ui-callout-body {
+    color: var(--muted);
+    font-size: 0.89rem;
+    line-height: 1.55;
+}
+.ui-callout-body strong { color: var(--navy); }
 
 /* ---------- Small-screen adjustments ---------- */
 @media (max-width: 760px) {
@@ -529,6 +564,34 @@ def empty_state(title: str, body: str, *, icon: str = "📄") -> None:
             <div class="ui-empty-icon">{html.escape(icon)}</div>
             <h3>{html.escape(title)}</h3>
             <p>{html.escape(body)}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def callout(
+    title: str,
+    body: str,
+    *,
+    tone: str = "info",
+    icon: str = "💡",
+) -> None:
+    """Render a compact highlighted note without inventing any content.
+
+    ``body`` is escaped, so callers should pass plain text rather than HTML.
+    """
+    if tone not in {"info", "warning", "success"}:
+        raise ValueError(f"Unknown callout tone: {tone}")
+    body_html = html.escape(body).replace("\n", "<br>")
+    st.markdown(
+        f"""
+        <div class="ui-callout ui-callout-{tone}">
+            <div class="ui-callout-icon">{html.escape(icon)}</div>
+            <div>
+                <div class="ui-callout-title">{html.escape(title)}</div>
+                <div class="ui-callout-body">{body_html}</div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,

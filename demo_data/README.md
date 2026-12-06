@@ -1,10 +1,17 @@
 # Demonstration data (genuine NASA KC1 records)
 
-All files in this folder were extracted **unchanged** from the deduplicated
-bundled dataset `data/processed/kc1_processed.csv` (1,212 rows). No feature
-value or defect label was invented, edited or synthesised. The `module_id`
-column (`KC1-nnnn`, 1-based position in the deduplicated dataset) is only a
-readable identifier; it is not a model feature and is ignored by the app.
+All files directly in this folder were extracted **unchanged** from the
+deduplicated bundled dataset `data/processed/kc1_processed.csv` (1,212 rows).
+No feature value or defect label was invented, edited or synthesised. The
+`module_id` column (`KC1-nnnn`, 1-based position in the deduplicated dataset)
+is only a readable identifier; it is not a model feature and is ignored by the
+app.
+
+> **Random smoke-test files are separate.** The `random_tests/` subfolder
+> contains additional valid and deliberately invalid files for testing the
+> upload, validation and warning paths. Some of those files are synthetic edge
+> cases. They are test inputs, **not** evaluation data; see
+> `random_tests/README.md` for the expected behaviour of each file.
 
 The saved `models/random_forest.joblib` pipeline was run against every file to
 verify that it loads and predicts. Observed risk counts below are the **actual

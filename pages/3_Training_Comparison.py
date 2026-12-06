@@ -21,6 +21,7 @@ from src.theme import ACCENT, BEIGE, BROWN, NAVY, TEAL, WHITE  # noqa: E402
 from src.ui import (  # noqa: E402
     apply_chart_style,
     apply_theme,
+    callout,
     page_header,
     render_sidebar,
     section_header,
@@ -176,7 +177,7 @@ chart_frame.plot(
     edgecolor=WHITE,
 )
 style_axes(ax)
-ax.set_title("Decision Tree vs Random Forest — held-out test set")
+ax.set_title("Model comparison — held-out test set")
 ax.set_ylabel("Score")
 ax.set_ylim(0, 1.05)
 ax.set_xticklabels(chart_frame.index, rotation=0)
@@ -184,6 +185,46 @@ ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=5, fontsize=8, f
 fig.tight_layout()
 st.pyplot(fig)
 plt.close(fig)
+
+baseline = results.get("majority_baseline", {})
+if baseline.get("included"):
+    section_header(
+        "Trivial baseline: always predict Non-Buggy",
+        "A sanity check showing why accuracy alone is not enough on this imbalanced dataset.",
+    )
+    with st.container(border=True):
+        b1, b2, b3, b4 = st.columns(4)
+        b1.metric("Accuracy (misleading)", f"{baseline['accuracy']:.3f}")
+        b2.metric("Buggy recall", f"{baseline['recall']:.3f}")
+        b3.metric("Buggy F1", f"{baseline['f1']:.3f}")
+        b4.metric("ROC AUC", f"{baseline['roc_auc']:.3f}")
+
+        baseline_table = pd.DataFrame(
+            [
+                {
+                    "Model": "Majority Class (trivial)",
+                    "Accuracy": baseline["accuracy"],
+                    "Precision": baseline["precision"],
+                    "Recall": baseline["recall"],
+                    "F1": baseline["f1"],
+                    "ROC AUC": baseline["roc_auc"],
+                }
+            ]
+        )
+        st.dataframe(baseline_table.round(4), width="stretch", hide_index=True)
+        callout(
+            "Accuracy is not enough here",
+            (
+                f"This reference always predicts {baseline['predicted_class']}, "
+                f"so it reaches accuracy {baseline['accuracy']:.3f} but finds "
+                f"zero Buggy modules (recall {baseline['recall']:.3f}). "
+                "It has no learned hyperparameters, which is why it has no CV "
+                "result. It is shown only to expose the class-imbalance trap and "
+                "was never a candidate final model."
+            ),
+            tone="warning",
+            icon="⚠️",
+        )
 
 section_header("Best model", "Selected by Buggy-class F1 on the held-out test set.")
 best = results["best_model_by_buggy_f1"]

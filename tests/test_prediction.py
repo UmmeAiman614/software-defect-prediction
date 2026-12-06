@@ -142,3 +142,52 @@ def test_downloadable_sample_matches_offline_model():
     assert warnings == []
     assert len(results) == len(sample)
     assert (results["buggy_probability"].to_numpy() - expected).__abs__().max() < 1e-6
+
+
+RANDOM_TEST_DIR = Path(__file__).resolve().parent.parent / "demo_data" / "random_tests"
+VALID_RANDOM_FILES = [
+    "random_mixed_25.csv",
+    "random_mixed_100.csv",
+    "random_high_complexity_15.csv",
+    "random_low_complexity_15.csv",
+    "random_edge_values_8.csv",
+    "random_reordered_30.csv",
+    "negative_values_warning.csv",
+]
+INVALID_RANDOM_FILES = {
+    "invalid_missing_column.csv": "Missing required metric column",
+    "invalid_non_numeric.csv": "Non-numeric metric value",
+    "invalid_with_target.csv": "target label",
+    "invalid_empty.csv": "no data rows",
+}
+
+
+@pytest.mark.parametrize("filename", VALID_RANDOM_FILES)
+def test_random_smoke_test_files_predict_without_error(filename: str):
+    frame = pd.read_csv(RANDOM_TEST_DIR / filename)
+    model = load_model("random_forest")
+    features = load_feature_names()
+
+    results, warnings = predict_batch(
+        model, frame, features, strict_missing=True, thresholds=None
+    )
+
+    assert len(results) == len(frame)
+    assert results["buggy_probability"].between(0, 1).all()
+    assert {"risk_level", "testing_priority", "recommended_action"} <= set(results.columns)
+    if filename == "negative_values_warning.csv":
+        assert warnings and "Negative metric" in warnings[0]
+    else:
+        assert warnings == []
+
+
+@pytest.mark.parametrize(
+    "filename, message", sorted(INVALID_RANDOM_FILES.items())
+)
+def test_random_invalid_files_fail_with_clear_message(filename: str, message: str):
+    frame = pd.read_csv(RANDOM_TEST_DIR / filename)
+    model = load_model("random_forest")
+    features = load_feature_names()
+
+    with pytest.raises(PredictionValidationError, match=message):
+        predict_batch(model, frame, features, strict_missing=True)

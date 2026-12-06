@@ -30,8 +30,10 @@ TARGET_CSV = PROJECT_ROOT / "demo_data" / "sample_modules.csv"
 
 UPLOAD_PAGE = PROJECT_ROOT / "pages" / "1_Dataset_Upload.py"
 ANALYSIS_PAGE = PROJECT_ROOT / "pages" / "2_Dataset_Analysis.py"
+TRAINING_PAGE = PROJECT_ROOT / "pages" / "3_Training_Comparison.py"
 PREDICTION_PAGE = PROJECT_ROOT / "pages" / "4_Bug_Prediction.py"
 RISK_PAGE = PROJECT_ROOT / "pages" / "5_Risk_Analysis.py"
+EVALUATION_PAGE = PROJECT_ROOT / "pages" / "6_Evaluation.py"
 PRIORITY_PAGE = PROJECT_ROOT / "pages" / "8_Testing_Priority.py"
 PREDICTION_PAGES = [PREDICTION_PAGE, RISK_PAGE, PRIORITY_PAGE]
 
@@ -95,6 +97,48 @@ def test_home_statistics_match_saved_artifacts():
     assert metrics["RF held-out F1"] == (
         f"{results['models']['random_forest']['f1']:.3f}"
     )
+
+
+def test_training_page_shows_majority_baseline_from_artifact():
+    results = json.loads(EVALUATION_RESULTS_PATH.read_text(encoding="utf-8"))
+    baseline = results["majority_baseline"]
+    at = _run(TRAINING_PAGE)
+
+    frames = [element.value for element in at.dataframe]
+    baseline_frames = [
+        frame
+        for frame in frames
+        if isinstance(frame, pd.DataFrame)
+        and "Model" in frame.columns
+        and "Majority Class (trivial)" in frame["Model"].astype(str).values
+    ]
+    assert baseline_frames, "Training page should show the trivial baseline row"
+    row = baseline_frames[0].set_index("Model").loc["Majority Class (trivial)"]
+    assert float(row["Accuracy"]) == pytest.approx(baseline["accuracy"], abs=5e-4)
+    assert float(row["Recall"]) == pytest.approx(baseline["recall"], abs=5e-4)
+    assert float(row["F1"]) == pytest.approx(baseline["f1"], abs=5e-4)
+
+
+def test_evaluation_page_shows_capture_analysis_from_artifact():
+    results = json.loads(EVALUATION_RESULTS_PATH.read_text(encoding="utf-8"))
+    capture = results["risk_capture_analysis"]
+    at = _run(EVALUATION_PAGE)
+
+    frames = [element.value for element in at.dataframe]
+    capture_frames = [
+        frame
+        for frame in frames
+        if isinstance(frame, pd.DataFrame) and "Lift vs random" in frame.columns
+    ]
+    assert capture_frames, "Evaluation page should show the risk-capture table"
+    table = capture_frames[0].set_index("Risk group")
+    assert {"High", "Medium", "High + Medium", "Low"}.issubset(table.index)
+    assert int(table.loc["High", "Buggy modules"]) == capture["groups"]["High"]["buggy_modules"]
+    assert int(table.loc["High + Medium", "Modules"]) == capture["groups"]["High + Medium"]["modules"]
+
+    page_text = " ".join(str(element.value) for element in at.markdown)
+    assert "Trivial majority-class baseline" in page_text
+    assert "not better than random" in page_text
 
 
 def test_upload_page_accepts_bundled_sample():

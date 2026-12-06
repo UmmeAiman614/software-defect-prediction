@@ -18,13 +18,15 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.app_setup import require_ready  # noqa: E402
-from src.theme import ACCENT, NAVY, TEXT, WHITE  # noqa: E402
+from src.theme import ACCENT, NAVY, TEAL, TEXT, WHITE  # noqa: E402
 from src.ui import (  # noqa: E402
     apply_chart_style,
     apply_theme,
+    callout,
     page_header,
     render_sidebar,
     section_header,
+    style_axes,
 )
 from src.utils import (  # noqa: E402
     ERROR_ANALYSIS_PATH,
@@ -115,6 +117,28 @@ st.caption(
     "the Buggy class are emphasised."
 )
 
+baseline = results.get("majority_baseline", {})
+if baseline.get("included"):
+    with st.container(border=True):
+        b1, b2, b3, b4 = st.columns(4)
+        b1.metric("Accuracy (misleading)", f"{baseline['accuracy']:.3f}")
+        b2.metric("Buggy recall", f"{baseline['recall']:.3f}")
+        b3.metric("Buggy F1", f"{baseline['f1']:.3f}")
+        b4.metric("ROC AUC", f"{baseline['roc_auc']:.3f}")
+        callout(
+            "Trivial majority-class baseline",
+            (
+                f"Always predicting {baseline['predicted_class']} reaches high "
+                f"accuracy ({baseline['accuracy']:.3f}) but finds zero Buggy "
+                f"modules (recall {baseline['recall']:.3f}, F1 "
+                f"{baseline['f1']:.3f}). Its ROC AUC ({baseline['roc_auc']:.3f}) "
+                "reflects a constant score with no ranking information. This is a "
+                "reality check for class imbalance, not a candidate model."
+            ),
+            tone="warning",
+            icon="⚠️",
+        )
+
 section_header(
     "2. Confusion matrices",
     "Rows are actual classes; columns are predicted classes. Values are module counts.",
@@ -189,7 +213,164 @@ if ERROR_ANALYSIS_PATH.exists():
 else:
     st.info("The saved error-analysis CSV is not available in this checkout.")
 
-section_header("5. Honest interpretation")
+error_groups = summary.get("error_groups", {})
+if error_groups:
+    st.markdown(
+        "**Error groups by direction and confidence** (descriptive, not proven causes):"
+    )
+    st.dataframe(
+        pd.DataFrame(
+            [{"Error group": name, "Modules": count} for name, count in error_groups.items()]
+        ),
+        width="stretch",
+        hide_index=True,
+    )
+
+capture = results.get("risk_capture_analysis", {})
+if capture.get("groups"):
+    section_header(
+        "5. Risk-group capture vs random selection",
+        "How many real Buggy modules fall into each predicted risk group, compared "
+        "with selecting the same number of modules at random.",
+    )
+    capture_rows = []
+    for group_name in ("High", "Medium", "High + Medium", "Low"):
+        group = capture["groups"].get(group_name)
+        if not group:
+            continue
+        capture_rows.append(
+            {
+                "Risk group": group_name,
+                "Modules": group["modules"],
+                "Buggy modules": group["buggy_modules"],
+                "Buggy capture %": round(100 * group["capture_rate"], 1),
+                "Random capture %": round(100 * group["random_capture_rate"], 1),
+                "Random expected Buggy": group["random_expected_buggy"],
+                "Lift vs random": group["lift_vs_random"],
+            }
+        )
+    capture_table = pd.DataFrame(capture_rows)
+    high_group = capture["groups"].get("High")
+    medium_group = capture["groups"].get("Medium")
+    combined_group = capture["groups"].get("High + Medium")
+
+    with st.container(border=True):
+        if high_group and combined_group:
+            h1, h2, h3, h4 = st.columns(4)
+            h1.metric("High-risk capture", f"{100 * high_group['capture_rate']:.1f}%")
+            h2.metric("High-risk lift", f"{high_group['lift_vs_random']:.2f}×")
+            h3.metric(
+                "High + Medium capture",
+                f"{100 * combined_group['capture_rate']:.1f}%",
+            )
+            h4.metric(
+                "High + Medium lift",
+                f"{combined_group['lift_vs_random']:.2f}×",
+            )
+
+        chart_col, table_col = st.columns([1.15, 1])
+        with chart_col:
+            chart_frame = capture_table.set_index("Risk group")[
+                ["Buggy capture %", "Random capture %"]
+            ]
+            fig, ax = plt.subplots(figsize=(7.2, 4.2))
+            positions = np.arange(len(chart_frame))
+            bar_width = 0.36
+            model_bars = ax.bar(
+                positions - bar_width / 2,
+                chart_frame["Buggy capture %"],
+                bar_width,
+                color=NAVY,
+                edgecolor=WHITE,
+                label="Model-selected group",
+            )
+            random_bars = ax.bar(
+                positions + bar_width / 2,
+                chart_frame["Random capture %"],
+                bar_width,
+                color=TEAL,
+                edgecolor=WHITE,
+                label="Random selection of same size",
+            )
+            for bars in (model_bars, random_bars):
+                for bar in bars:
+                    height = bar.get_height()
+                    ax.text(
+                        bar.get_x() + bar.get_width() / 2,
+                        height + 1.2,
+                        f"{height:.1f}%",
+                        ha="center",
+                        va="bottom",
+                        fontsize=8,
+                        color=TEXT,
+                    )
+            style_axes(ax)
+            ax.set_xticks(positions)
+            ax.set_xticklabels(chart_frame.index, color=TEXT)
+            ax.set_ylabel("% of all Buggy modules captured")
+            ax.set_title("Defect capture by predicted risk group")
+            ax.set_ylim(0, min(100, float(chart_frame.to_numpy().max()) * 1.28))
+            ax.legend(loc="upper left", frameon=False, fontsize=8)
+            fig.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+
+        with table_col:
+            st.dataframe(
+                capture_table[
+                    [
+                        "Risk group",
+                        "Modules",
+                        "Buggy modules",
+                        "Buggy capture %",
+                        "Random capture %",
+                        "Lift vs random",
+                    ]
+                ],
+                width="stretch",
+                hide_index=True,
+            )
+
+        if high_group and medium_group and combined_group:
+            callout(
+                "What the capture analysis says",
+                (
+                    f"High risk contained {high_group['modules']} modules and "
+                    f"captured {high_group['buggy_modules']} of "
+                    f"{capture['test_buggy_modules']} Buggy modules "
+                    f"({100 * high_group['capture_rate']:.1f}%), versus "
+                    f"{100 * high_group['random_capture_rate']:.1f}% expected at "
+                    f"random (lift {high_group['lift_vs_random']:.2f}×). Medium risk "
+                    f"alone captured {100 * medium_group['capture_rate']:.1f}% "
+                    f"versus {100 * medium_group['random_capture_rate']:.1f}% at "
+                    f"random (lift {medium_group['lift_vs_random']:.2f}×), so it was "
+                    "not better than random in this test set. High + Medium together "
+                    f"captured {100 * combined_group['capture_rate']:.1f}% versus "
+                    f"{100 * combined_group['random_capture_rate']:.1f}% at random "
+                    f"(lift {combined_group['lift_vs_random']:.2f}×). The useful "
+                    "prioritisation signal is concentrated in the High group, while "
+                    "Medium remains an explicit manual-review band."
+                ),
+                tone="info",
+                icon="🔍",
+            )
+
+        st.caption(
+            f"{capture['test_buggy_modules']} of {capture['test_modules']} test "
+            f"modules are Buggy (prevalence = {100 * capture['prevalence']:.1f}%). "
+            "Capture = Buggy modules in the group ÷ all Buggy test modules. Random "
+            "capture = group size ÷ test size, the share expected from choosing the "
+            "same number of modules at random. Lift = group precision ÷ prevalence; "
+            "1.0 means no better than random. "
+            f"Thresholds were fixed before evaluation: Low < "
+            f"{capture['thresholds']['medium_low']:.2f}, Medium "
+            f"{capture['thresholds']['medium_low']:.2f}–"
+            f"{capture['thresholds']['high_boundary']:.2f}, High > "
+            f"{capture['thresholds']['high_boundary']:.2f}. This is descriptive "
+            "validation only; no threshold was tuned on test labels."
+        )
+
+section_header("6. Honest interpretation")
 rf = results["models"]["random_forest"]
 dt = results["models"]["decision_tree"]
 st.markdown(

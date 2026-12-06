@@ -254,7 +254,7 @@ def run_pipeline() -> dict[str, Any]:
         "decision_tree": joblib.load(MODELS_DIR / "decision_tree.joblib"),
         "random_forest": joblib.load(MODELS_DIR / "random_forest.joblib"),
     }
-    evaluate_models(models, X_test, y_test, metadata=metadata)
+    evaluate_models(models, X_test, y_test, metadata=metadata, y_train=y_train)
     print("[pipeline] DONE.")
     return metadata
 
