@@ -30,7 +30,7 @@ leakage-free evaluation.
    and a single final evaluation on the untouched test set.
 4. Convert predicted probabilities into configurable risk levels and testing
    recommendations.
-5. Deliver a polished Streamlit application with nine pages and CSV export.
+5. Deliver a polished Streamlit application with ten pages, a built-in user guide and CSV export.
 6. Verify the system with automated tests and report real latency measurements.
 
 ## 3. Technologies
@@ -149,7 +149,7 @@ software-defect-prediction/
 │   ├── risk_analysis.py           # configurable risk engine
 │   ├── utils.py                   # paths, constants, helpers
 │   └── __init__.py
-├── pages/                         # eight Streamlit analysis pages
+├── pages/                         # eight analysis pages + a user guide
 ├── reports/
 │   ├── figures/                   # generated PNG charts (incl. ROC curve)
 │   ├── evaluation/                # JSON/CSV evaluation artifacts
@@ -295,7 +295,7 @@ secondary result, not substituted into the primary evaluation or the app.
 | Valid CSV variants | 10/10 | 10/10 passed | ✅ |
 | Offline-vs-app prediction agreement | 20/20 | 20/20 exact (tests) | ✅ |
 | Invalid input cases | 5 categories × 4 upload pages | 20/20 clear errors (tests) | ✅ |
-| Streamlit pages executing | 9/9 | 9/9 via `AppTest` | ✅ |
+| Streamlit pages executing | 10/10 | 10/10 via `AppTest` | ✅ |
 | Upload-page interaction tests | all upload pages | valid sample + invalid cases pass | ✅ |
 
 ## 9. Running the Application
@@ -306,8 +306,17 @@ streamlit run app.py
 ```
 
 Open the URL printed in the terminal (normally <http://localhost:8501>). The
-sidebar contains the Home page and the eight analysis pages. The app **loads
+sidebar contains the Home page, the eight analysis pages and the User Guide. The app **loads
 saved pipelines** and never retrains at startup.
+
+### Guided first use
+
+The Home page offers three large action cards (predict bugs, see risk levels,
+open the User Guide), and every page starts with a short "What this page does"
+panel and three plain-language steps. Technical options such as risk-threshold
+tuning are kept in collapsed **Advanced** expanders so the default path stays
+simple. The User Guide also lists the required CSV columns, downloadable sample
+files, the meaning of each result, and fixes for common upload errors.
 
 ### Presentation and responsive layout
 
@@ -340,7 +349,7 @@ Automated checks in `tests/test_prediction.py` measure:
 - 1,000-row batch latency (target ≤ 10 s),
 - exact agreement between app predictions and direct offline model output.
 
-`tests/test_app_pages.py` also executes all nine pages through Streamlit's
+`tests/test_app_pages.py` also executes all ten pages through Streamlit's
 `AppTest`, uploads the genuine sample CSV to every upload-driven page, and
 checks that empty files, missing columns, header-only files, target-column
 leakage, non-numeric values and HTML downloads fail with clear messages rather

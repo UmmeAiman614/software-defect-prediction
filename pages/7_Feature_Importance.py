@@ -21,6 +21,7 @@ from src.ui import (  # noqa: E402
     FEATURE_GLOSSARY,
     apply_chart_style,
     apply_theme,
+    page_guide,
     page_header,
     render_sidebar,
     section_header,
@@ -36,10 +37,18 @@ render_sidebar()
 
 page_header(
     "Feature Importance",
-    "See which software metrics the tuned Random Forest relied on most. Importance "
-    "describes model behaviour on this dataset; it does not prove that a metric "
-    "causes defects.",
+    "See which software metrics the Random Forest used most when making predictions.",
     icon="🧬",
+)
+
+page_guide(
+    "This page explains what the model paid attention to. A high rank means the "
+    "metric was useful on this dataset; it does not prove the metric causes bugs.",
+    [
+        "Read the summary numbers",
+        "Choose how many features to show",
+        "Check the glossary for plain meanings",
+    ],
 )
 
 importance_path = EVALUATION_DIR / "feature_importance.csv"

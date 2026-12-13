@@ -5,7 +5,7 @@ Chromium, Firefox or Playwright installation is available, and fabricated
 images are not acceptable for this project.
 
 The application was verified programmatically with Streamlit `AppTest`
-(9/9 pages executed with zero exceptions) and a live HTTP/health check.
+(10/10 pages executed with zero exceptions) and a live HTTP/health check.
 
 ## Capture genuine screenshots yourself
 

@@ -44,7 +44,7 @@ files or pages that already exist — no screenshot has been fabricated.
 3. Train a Decision Tree baseline and a tuned Random Forest.
 4. Evaluate with precision, recall, F1, AUC and confusion matrices.
 5. Convert probability into Low/Medium/High risk.
-6. Build a nine-page Streamlit app with CSV upload and export.
+6. Build a ten-page Streamlit app with CSV upload and export.
 - **Visual:** numbered checklist.
 - **Say:** "Every objective is backed by an implementation file and a test."
 
@@ -161,4 +161,4 @@ files or pages that already exist — no screenshot has been fabricated.
 - Never say a Low-risk module has no bugs.
 - Never present feature importance as proof of cause.
 - If asked about screenshots, explain that live app output was verified with
-  automated page tests (9/9) and that captures are added manually.
+  automated page tests (10/10) and that captures are added manually.

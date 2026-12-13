@@ -5,6 +5,11 @@ real `.venv` interpreter, saved Joblib pipelines and `streamlit.testing.v1.AppTe
 No screenshots were generated (no browser tool is installed); the checks below
 verify the actual interface structure and rendered elements.
 
+> **Note (later UI update):** the table below is the original nine-page audit.
+> A tenth page, **User Guide**, was added when the interface was simplified.
+> The current automated suite runs all **10/10 pages** through `AppTest` and
+> passes 108 tests; the historical per-page counts in Section 1 are unchanged.
+
 ## 1. Baseline page execution (no upload)
 
 | Page | Exceptions | Errors | Warnings | Tables | Metrics | Charts | Buttons |
@@ -20,7 +25,7 @@ verify the actual interface structure and rendered elements.
 | `8_Testing_Priority` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 **Result: 9/9 pages execute with zero exceptions, zero rendered errors and zero
-warnings.** Charts appear on Dataset Analysis and Risk Analysis after upload
+warnings (original nine-page audit; the current suite covers 10/10).** Charts appear on Dataset Analysis and Risk Analysis after upload
 (the baseline Risk page stops at the upload prompt by design).
 
 ## 2. Prediction, risk and priority with real demo uploads

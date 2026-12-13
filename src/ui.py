@@ -8,6 +8,7 @@ comes from the verified dataset or the saved evaluation artifacts.
 from __future__ import annotations
 
 import html
+from pathlib import Path
 from typing import Iterable
 
 import streamlit as st
@@ -415,6 +416,73 @@ hr { border-color: rgba(18, 52, 88, 0.12); }
 }
 .ui-callout-body strong { color: var(--navy); }
 
+/* ---------- "What this page does" guide panel ---------- */
+.ui-guide {
+    background: linear-gradient(135deg, #FCFBF9 0%, #F5F1EC 100%);
+    border: 1px solid rgba(18, 52, 88, 0.12);
+    border-left: 5px solid var(--beige);
+    border-radius: 14px;
+    padding: 0.95rem 1.1rem;
+    margin: 0 0 1.15rem;
+}
+.ui-guide-head {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+}
+.ui-guide-icon {
+    font-size: 1.3rem;
+    line-height: 1.3;
+}
+.ui-guide-title {
+    color: var(--navy);
+    font-weight: 750;
+    font-size: 0.95rem;
+    margin-bottom: 0.12rem;
+}
+.ui-guide-what {
+    color: var(--muted);
+    font-size: 0.89rem;
+    line-height: 1.5;
+    margin-bottom: 0.6rem;
+    max-width: 90ch;
+}
+.ui-guide-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.ui-guide-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--white);
+    border: 1px solid rgba(18, 52, 88, 0.14);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+    color: var(--text);
+    font-size: 0.82rem;
+    line-height: 1.3;
+}
+.ui-guide-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: 0 0 1.35rem;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 0.7rem;
+    font-weight: 750;
+}
+.ui-soft-note {
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
 /* ---------- Small-screen adjustments ---------- */
 @media (max-width: 760px) {
     .block-container {
@@ -542,6 +610,53 @@ def section_header(title: str, subtitle: str = "") -> None:
     )
 
 
+def nav_link(page: str, label: str, *, icon: str = "") -> None:
+    """Render a navigation link that also works when a page runs on its own."""
+    candidates = [page]
+    filename = Path(page).name
+    if filename != page:
+        candidates.append(filename)
+    for candidate in candidates:
+        kwargs = {"label": label}
+        if icon:
+            kwargs["icon"] = icon
+        try:
+            st.page_link(candidate, **kwargs)
+            return
+        except Exception:
+            continue
+    st.caption(f"Open **{label}** from the sidebar.")
+
+
+def page_guide(what: str, steps: Iterable[str], *, icon: str = "🧭") -> None:
+    """Render a short, plain-language "what to do here" panel.
+
+    Keeping this at the top of every page gives first-time users a small,
+    consistent set of actions without adding more technical detail.
+    """
+    step_items = list(steps)
+    steps_html = "".join(
+        f'<span class="ui-guide-step"><span class="ui-guide-num">{index}</span>'
+        f"{html.escape(str(step))}</span>"
+        for index, step in enumerate(step_items, start=1)
+    )
+    st.markdown(
+        f"""
+        <div class="ui-guide">
+            <div class="ui-guide-head">
+                <div class="ui-guide-icon">{html.escape(icon)}</div>
+                <div>
+                    <div class="ui-guide-title">What this page does</div>
+                    <div class="ui-guide-what">{html.escape(what)}</div>
+                </div>
+            </div>
+            <div class="ui-guide-steps">{steps_html}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def workflow_step(number: int, title: str, body: str) -> None:
     """Render one small numbered workflow card (used on the Home page)."""
     st.markdown(
@@ -613,12 +728,15 @@ def render_sidebar() -> None:
             """,
             unsafe_allow_html=True,
         )
-        st.markdown("**Workflow**")
+        st.markdown("**Quick path**")
         st.markdown(
-            "1. Upload software metrics\n"
-            "2. Inspect data quality\n"
-            "3. Predict and explain risk\n"
-            "4. Prioritise testing effort"
+            "**Upload → Predict → Prioritise**\n\n"
+            "New here? Open the short guide below."
+        )
+        nav_link(
+            "pages/9_User_Guide.py",
+            label="Open the User Guide",
+            icon="📖",
         )
         st.divider()
         st.caption(

@@ -1,4 +1,4 @@
-"""Smoke and interaction tests for all nine Streamlit pages.
+"""Smoke and interaction tests for all ten Streamlit pages.
 
 The smoke test executes every page through ``AppTest``.  The interaction tests
 upload genuine, valid and deliberately broken CSVs to the four upload-driven
@@ -78,6 +78,22 @@ def _metric_values(at: AppTest) -> dict[str, str]:
 @pytest.mark.parametrize("page", PAGES, ids=[path.name for path in PAGES])
 def test_page_runs_without_exception(page: Path):
     _run(page)
+
+
+@pytest.mark.parametrize("page", PAGES[1:], ids=[path.name for path in PAGES[1:]])
+def test_each_analysis_page_includes_a_short_guide(page: Path):
+    """Every inner page should explain itself in plain language at the top."""
+    at = _run(page)
+    text = " ".join(str(element.value) for element in at.markdown)
+    assert "What this page does" in text
+
+
+def test_user_guide_covers_start_and_troubleshooting():
+    at = _run(PROJECT_ROOT / "pages" / "9_User_Guide.py")
+    text = " ".join(str(element.value) for element in at.markdown)
+    assert "Start in 3 steps" in text
+    assert "Uploading your own file" in text
+    assert "Common problems" in text
 
 
 def test_home_statistics_match_saved_artifacts():

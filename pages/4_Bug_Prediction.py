@@ -23,6 +23,7 @@ from src.risk_analysis import HIGH, LOW, MEDIUM, MEDIUM_WARNING, prioritise_modu
 from src.ui import (  # noqa: E402
     apply_theme,
     empty_state,
+    page_guide,
     page_header,
     render_sidebar,
     section_header,
@@ -36,9 +37,18 @@ render_sidebar()
 
 page_header(
     "Bug Prediction",
-    "Score one module manually or upload a CSV for batch predictions. Predictions "
-    "come from the saved model pipelines; no training happens on this page.",
+    "Predict whether software modules are likely to contain bugs. Upload a file for many modules, or enter one module by hand.",
     icon="🔮",
+)
+
+page_guide(
+    "This is the main prediction page. The model gives a probability, a label "
+    "and a risk level for every module. It does not prove that a bug exists.",
+    [
+        "Upload a CSV (easiest) or open the manual tab",
+        "Read the prediction and Buggy probability",
+        "Download the results as a CSV",
+    ],
 )
 
 if not MODEL_METADATA_PATH.exists():
@@ -59,10 +69,15 @@ except Exception as exc:
     st.info("Run `python -m src.train` to regenerate the saved model artifacts.")
     st.stop()
 
+MODEL_LABELS = {
+    "random_forest": "Random Forest (recommended)",
+    "decision_tree": "Decision Tree (baseline)",
+}
 model_name = st.selectbox(
     "Prediction model",
-    ["random_forest", "decision_tree"],
+    list(MODEL_LABELS),
     index=0,
+    format_func=MODEL_LABELS.get,
     help="Random Forest is the final model. Decision Tree is the baseline for comparison.",
 )
 try:
@@ -73,24 +88,24 @@ except Exception as exc:
     st.stop()
 
 with st.sidebar:
-    st.header("Risk thresholds")
-    st.caption("Validation-only tuning. The final test set is never used here.")
-    medium_low = st.number_input(
-        "Medium lower bound",
-        0.0,
-        1.0,
-        DEFAULT_RISK_THRESHOLDS["medium_low"],
-        0.05,
-        help="Probability at or above this value becomes Medium risk.",
-    )
-    high_boundary = st.number_input(
-        "High boundary (strictly above)",
-        0.0,
-        1.0,
-        DEFAULT_RISK_THRESHOLDS["high_boundary"],
-        0.05,
-        help="Probability strictly above this value becomes High risk.",
-    )
+    with st.expander("Advanced: risk thresholds", expanded=False):
+        st.caption("Defaults are recommended. Validation-only tuning; the test set is never used here.")
+        medium_low = st.number_input(
+            "Medium lower bound",
+            0.0,
+            1.0,
+            DEFAULT_RISK_THRESHOLDS["medium_low"],
+            0.05,
+            help="Probability at or above this value becomes Medium risk.",
+        )
+        high_boundary = st.number_input(
+            "High boundary (strictly above)",
+            0.0,
+            1.0,
+            DEFAULT_RISK_THRESHOLDS["high_boundary"],
+            0.05,
+            help="Probability strictly above this value becomes High risk.",
+        )
 if medium_low >= high_boundary:
     st.sidebar.error("Lower bound must be below high boundary.")
     st.stop()
@@ -106,11 +121,12 @@ if sample_bytes is not None:
         help="Genuine KC1-derived rows with module_id and all 21 metric columns.",
     )
 
-strict_missing = st.checkbox(
-    "Reject missing metric values strictly",
-    value=True,
-    help="Turn this off to let the saved pipeline median-impute missing values.",
-)
+with st.expander("Advanced option: missing values", expanded=False):
+    strict_missing = st.checkbox(
+        "Reject missing metric values strictly",
+        value=True,
+        help="Turn this off to let the saved pipeline median-impute missing values.",
+    )
 
 tab1, tab2 = st.tabs(["📦 Batch prediction (CSV)", "✍️ Single module (manual)"])
 

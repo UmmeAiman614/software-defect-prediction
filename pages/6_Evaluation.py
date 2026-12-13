@@ -23,6 +23,7 @@ from src.ui import (  # noqa: E402
     apply_chart_style,
     apply_theme,
     callout,
+    page_guide,
     page_header,
     render_sidebar,
     section_header,
@@ -45,10 +46,18 @@ render_sidebar()
 
 page_header(
     "Model Evaluation",
-    "Review the actual one-shot test-set results: metric table, confusion matrices, "
-    "ROC curves, classification reports and genuine misclassification examples. "
-    "No number on this page is fabricated or edited for presentation.",
+    "See the real test results: scores, mistakes, ROC curves and how the model behaves on unseen modules.",
     icon="📈",
+)
+
+page_guide(
+    "This page is the honest report card. It shows how the Random Forest and "
+    "Decision Tree performed on data they never saw during training.",
+    [
+        "Start with the headline scores",
+        "Look at the confusion matrices and mistakes",
+        "Read the interpretation at the bottom",
+    ],
 )
 
 if not EVALUATION_RESULTS_PATH.exists():

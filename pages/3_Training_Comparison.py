@@ -22,6 +22,7 @@ from src.ui import (  # noqa: E402
     apply_chart_style,
     apply_theme,
     callout,
+    page_guide,
     page_header,
     render_sidebar,
     section_header,
@@ -37,10 +38,18 @@ render_sidebar()
 
 page_header(
     "Training & Model Comparison",
-    "Review the saved cross-validation results, the Random Forest tuning search, "
-    "and the one-shot held-out test comparison. This page reads saved artifacts and "
-    "never retrains on startup.",
+    "See how the two models were trained, tuned and compared. All results are loaded from saved files.",
     icon="🤖",
+)
+
+page_guide(
+    "This page is for understanding how the model was built. It does not train "
+    "anything while you use the app, so it is safe to browse.",
+    [
+        "Check the run-at-a-glance numbers",
+        "Compare the Decision Tree with the Random Forest",
+        "Read the honest interpretation at the bottom",
+    ],
 )
 
 if not MODEL_METADATA_PATH.exists() or not EVALUATION_RESULTS_PATH.exists():

@@ -22,7 +22,6 @@ htmlcov/
 .ipynb_checkpoints/
 
 # IDE / OS
-.vscode/
 .idea/
 *.swp
 .DS_Store
@@ -54,3 +53,5 @@ reports/evaluation/*
 # Unrelated Android project kept locally; not part of this deployment
 ExpenseEase/
 ExpenseEase-source.zip
+config.bat
+node_modules

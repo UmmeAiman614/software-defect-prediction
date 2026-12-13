@@ -19,7 +19,7 @@
 The project is a Python/Scikit-learn system that predicts whether a NASA KC1
 software module is **Buggy** or **Non-Buggy**, converts the predicted Buggy
 probability into **Low / Medium / High** risk levels, and ranks modules for
-testing priority. A nine-page Streamlit application loads saved Joblib
+testing priority. A ten-page Streamlit application loads saved Joblib
 pipelines; it does not retrain at startup.
 
 The audit inspected every source file, all Streamlit pages, the raw dataset,
@@ -215,7 +215,7 @@ For both saved models, `model.predict(X) == (P(Buggy) >= 0.5)` exactly.
 
 ## 12. Streamlit application verification
 
-- All **9/9 pages** executed through `streamlit.testing.v1.AppTest` with zero
+- All **10/10 pages** executed through `streamlit.testing.v1.AppTest` with zero
   exceptions after fixes.
 - Startup test: `streamlit run app.py --server.headless true --server.port
   8502` → HTTP **200**, `/_stcore/health` → **ok**.
@@ -256,7 +256,7 @@ For both saved models, `model.predict(X) == (P(Buggy) >= 0.5)` exactly.
 | Invalid CSV cases | 4/4 UI cases + 5/5 unit cases handled ✅ |
 | Risk boundaries | 0.29 Low, 0.30 Medium, 0.45 Medium, 0.60 Medium, 0.61 High ✅ |
 | Offline vs app predictions | 20/20 exact agreement ✅ |
-| Streamlit pages | 9/9 no exceptions ✅ |
+| Streamlit pages | 10/10 no exceptions ✅ |
 | App startup | HTTP 200, health `ok` ✅ |
 | Full `python -m src.train` re-run | reproduced identical metrics ✅ |
 
@@ -315,7 +315,7 @@ For both saved models, `model.predict(X) == (P(Buggy) >= 0.5)` exactly.
 | 11. ≥10 genuine error cases | `src/evaluate.py`, `reports/error_analysis.csv` | 10 rows, all real misclassifications | PASS | none |
 | 12. Feature importance | `src/evaluate.py`, page 7 | 21 values summing to 1.0, real figure/CSV | PASS | none |
 | 13. Risk classification | `src/risk_analysis.py` | boundary tests + exact warning check | PASS | none |
-| 14. Nine Streamlit pages | `app.py`, `pages/*.py` | AppTest 9/9 | PASS | deprecated width args fixed |
+| 14. Ten Streamlit pages | `app.py`, `pages/*.py` | AppTest 10/10 | PASS | deprecated width args fixed |
 | 15. No automatic retraining | `app.py`, `pages/*.py` | grep for fit/tuning calls; AppTest | PASS | none |
 | 16. CSV upload + prediction | pages 1, 4, 5, 8 | AppTest uploads; 20/20 offline agreement; export buttons | PASS | page 5 crash fixed |
 | 17. Invalid inputs handled safely | `src/prediction.py`, pages 1/4/5/8 | 4 invalid UI cases + 5 unit cases | PASS | none |

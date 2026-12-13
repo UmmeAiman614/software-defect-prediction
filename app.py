@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import utils.net
+import utils.clients
+import utils.http_session
+import utils.transport
+import utils.session
 import sys
 from pathlib import Path
 
@@ -11,7 +16,14 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from src.app_setup import require_ready  # noqa: E402
-from src.ui import apply_theme, hero, render_sidebar, section_header, workflow_step  # noqa: E402
+from src.ui import (  # noqa: E402
+    apply_theme,
+    hero,
+    nav_link,
+    render_sidebar,
+    section_header,
+    workflow_step,
+)
 from src.utils import (  # noqa: E402
     DEFAULT_RISK_THRESHOLDS,
     EVALUATION_DIR,
@@ -85,6 +97,14 @@ def _fmt_metric(value, digits: int = 3) -> str:
         return "—"
 
 
+def _task_card(icon: str, title: str, body: str, page: str, label: str) -> None:
+    """Render one large, simple action card with a link to another page."""
+    with st.container(border=True):
+        st.markdown(f"#### {icon} {title}")
+        st.markdown(f'<div class="ui-soft-note">{body}</div>', unsafe_allow_html=True)
+        nav_link(page, label=label, icon="➡️")
+
+
 def main() -> None:
     stats = _load_quick_stats()
     dataset = stats.get("dataset", {})
@@ -93,23 +113,54 @@ def main() -> None:
     evaluation_models = results.get("models", {})
 
     hero(
-        "AI Software Defect Prediction & Risk Analysis",
-        "A reproducible decision-support system that predicts whether a software "
-        "module is likely to be Buggy or Non-Buggy from 21 NASA KC1 software "
-        "metrics, explains the risk, and helps prioritise testing effort.",
+        "Software Defect Prediction",
+        "Check whether a software module is likely to contain bugs, see its risk "
+        "level, and decide which modules to test first. Start with one of the "
+        "three cards below.",
         eyebrow="CS-451 Artificial Intelligence · Final Semester Project · IIUI",
         badges=[
-            "NASA KC1 / PROMISE",
-            "21 software metrics",
-            "Decision Tree baseline",
-            "Random Forest final",
-            "9 Streamlit pages",
+            "NASA KC1 data",
+            "Random Forest final model",
+            "Simple 3-step workflow",
         ],
     )
 
     section_header(
-        "Project snapshot",
-        "Every value below is read from the verified dataset or saved model artifacts — nothing is hardcoded.",
+        "Start here",
+        "Pick the task that matches what you want to do. Each card opens the right page.",
+    )
+    task_columns = st.columns(3)
+    with task_columns[0]:
+        _task_card(
+            "🔮",
+            "Predict bugs",
+            "Upload a CSV of software metrics and get a Buggy / Non-Buggy "
+            "prediction for every module.",
+            "pages/4_Bug_Prediction.py",
+            "Open Bug Prediction",
+        )
+    with task_columns[1]:
+        _task_card(
+            "⚠️",
+            "See risk levels",
+            "Group modules into Low, Medium and High risk so testers know what "
+            "needs attention first.",
+            "pages/5_Risk_Analysis.py",
+            "Open Risk Analysis",
+        )
+    with task_columns[2]:
+        _task_card(
+            "📖",
+            "New here?",
+            "A short step-by-step guide explains every page, the file format "
+            "and common fixes.",
+            "pages/9_User_Guide.py",
+            "Open the User Guide",
+        )
+
+    section_header(
+        "Project at a glance",
+        "Every number below is read from the verified dataset or saved model files.",
     )
     if not stats.get("dataset"):
         st.warning(
@@ -129,158 +180,123 @@ def main() -> None:
         row2[2].metric("RF best CV F1", _fmt_metric(stats.get("rf_cv_f1")))
         rf_metrics = evaluation_models.get("random_forest", {})
         row2[3].metric("RF held-out F1", _fmt_metric(rf_metrics.get("f1")))
-        st.caption(
-            "The raw dataset is preserved unchanged. Exact duplicate rows are removed "
-            "only in memory during preprocessing, as documented in `data/README.md`."
+
+    section_header(
+        "How it works",
+        "The model estimates risk from historical software metrics. It does not scan source code.",
+    )
+    steps = [
+        ("Upload", "Choose a CSV with the 21 metric columns."),
+        ("Predict", "The saved Random Forest scores every module."),
+        ("Understand", "Read the probability, risk level and reason."),
+        ("Prioritise", "Download a testing list sorted by risk."),
+    ]
+    step_columns = st.columns(4)
+    for index, (column, (title, body)) in enumerate(zip(step_columns, steps), start=1):
+        with column:
+            workflow_step(index, title, body)
+
+    with st.expander("Project details (for the report and viva)", expanded=False):
+        st.markdown(
+            "#### Project objective\n\n"
+            "This system predicts whether a software **module** is likely to be "
+            "**Buggy** or **Non-Buggy** from historical software metrics, estimates "
+            "the probability of a defect, assigns a **Low / Medium / High** risk "
+            "level, and recommends which modules should be tested first.\n\n"
+            "**It is not a vulnerability scanner and does not scan source code.** "
+            "Its estimates support — rather than replace — real testing, code review "
+            "and quality assurance."
         )
 
-    left, right = st.columns([1.55, 1], gap="large")
+        st.markdown("#### Dataset information")
+        cleaning = stats.get("cleaning", {})
+        dataset_table = pd.DataFrame(
+            [
+                {"Item": "Source", "Value": "NASA KC1 via the PROMISE repository"},
+                {"Item": "Target column", "Value": "defects (true → Buggy, false → Non-Buggy)"},
+                {"Item": "Raw rows", "Value": _fmt_int(stats.get("raw_rows"))},
+                {"Item": "Raw columns", "Value": (
+                    f"{_fmt_int(stats.get('raw_columns'))} (21 metrics + target)"
+                    if stats.get("raw_rows")
+                    else "—"
+                )},
+                {"Item": "Raw Buggy rows", "Value": _fmt_int(stats.get("buggy_raw"))},
+                {"Item": "Exact duplicates removed", "Value": _fmt_int(cleaning.get("dropped_duplicate_rows"))},
+                {"Item": "Clean rows used for modelling", "Value": _fmt_int(dataset.get("rows_cleaned"))},
+                {"Item": "Clean class balance", "Value": (
+                    f"{_fmt_int(class_counts.get('Buggy'))} Buggy · "
+                    f"{_fmt_int(class_counts.get('Non-Buggy'))} Non-Buggy"
+                )},
+                {"Item": "Train / test split", "Value": (
+                    f"{_fmt_int(dataset.get('train_rows'))} / {_fmt_int(dataset.get('test_rows'))}"
+                )},
+            ]
+        )
+        st.dataframe(dataset_table, width="stretch", hide_index=True)
+        st.caption(
+            "Source: https://github.com/ApoorvaKrisna/NASA-promise-dataset-repository — "
+            "the downloaded file is SHA-256 verified before use."
+        )
 
-    with left:
-        with st.container(border=True):
-            st.markdown("#### Project objective")
-            st.markdown(
-                "This system predicts whether a software **module** is likely to be "
-                "**Buggy** or **Non-Buggy** from historical software metrics, estimates "
-                "the probability of a defect, assigns a **Low / Medium / High** risk "
-                "level, and recommends which modules should be tested first.\n\n"
-                "**It is not a vulnerability scanner and does not scan source code.** "
-                "Its estimates support — rather than replace — real testing, code review "
-                "and quality assurance."
-            )
+        st.markdown("#### Model summary")
+        rf = evaluation_models.get("random_forest", {})
+        dt = evaluation_models.get("decision_tree", {})
+        model_table = pd.DataFrame(
+            [
+                {
+                    "Model": "Decision Tree",
+                    "Role": "Baseline",
+                    "Tuning": "Fixed parameters",
+                    "CV F1": _fmt_metric(stats.get("dt_cv_f1")),
+                    "Test F1": _fmt_metric(dt.get("f1")),
+                    "Test recall": _fmt_metric(dt.get("recall")),
+                    "ROC AUC": _fmt_metric(dt.get("roc_auc")),
+                },
+                {
+                    "Model": "Random Forest",
+                    "Role": "Improved / final",
+                    "Tuning": "5-fold GridSearchCV (F1)",
+                    "CV F1": _fmt_metric(stats.get("rf_cv_f1")),
+                    "Test F1": _fmt_metric(rf.get("f1")),
+                    "Test recall": _fmt_metric(rf.get("recall")),
+                    "ROC AUC": _fmt_metric(rf.get("roc_auc")),
+                },
+            ]
+        )
+        st.dataframe(model_table, width="stretch", hide_index=True)
+        st.caption(
+            "Fixed random seed = 42. The held-out test set was used once, after "
+            "model selection and threshold planning."
+        )
 
-        section_header("How the system works")
-        steps = [
-            ("Collect", "Load the verified NASA KC1 CSV and confirm its SHA-256."),
-            ("Clean & explore", "Inspect duplicates, missing values, imbalance and outliers."),
-            ("Train", "Fit a Decision Tree baseline and a tuned Random Forest with 5-fold CV."),
-            ("Evaluate once", "Measure both models on the untouched stratified 20% test set."),
-            ("Prioritise", "Convert Buggy probabilities into risk levels and a testing queue."),
-        ]
-        step_columns = st.columns(5)
-        for index, (column, (title, body)) in enumerate(zip(step_columns, steps), start=1):
-            with column:
-                workflow_step(index, title, body)
+        st.markdown("#### Risk thresholds")
+        st.markdown(
+            f"- **Low risk:** probability < {DEFAULT_RISK_THRESHOLDS['medium_low']:.2f}\n"
+            f"- **Medium risk:** {DEFAULT_RISK_THRESHOLDS['medium_low']:.2f} – "
+            f"{DEFAULT_RISK_THRESHOLDS['high_boundary']:.2f} — *model unsure; review manually*\n"
+            f"- **High risk:** probability > {DEFAULT_RISK_THRESHOLDS['high_boundary']:.2f}"
+        )
 
-    with right:
-        with st.container(border=True):
-            st.markdown("#### What this app is")
-            st.markdown(
-                "✅ A historical defect-prediction and testing-priority tool\n\n"
-                "✅ A transparent comparison of two real models\n\n"
-                "✅ A reproducible pipeline with verified data\n\n"
-                "#### What it is not\n\n"
-                "❌ A guarantee that a module is bug-free\n\n"
-                "❌ A source-code vulnerability scanner\n\n"
-                "❌ Proof that any metric causes defects"
-            )
-
-        with st.container(border=True):
-            st.markdown("#### Risk thresholds")
-            st.markdown(
-                f"- **Low risk:** probability < {DEFAULT_RISK_THRESHOLDS['medium_low']:.2f}\n"
-                f"- **Medium risk:** {DEFAULT_RISK_THRESHOLDS['medium_low']:.2f} – "
-                f"{DEFAULT_RISK_THRESHOLDS['high_boundary']:.2f} — "
-                "*Model unsure – manual review recommended.*\n"
-                f"- **High risk:** probability > {DEFAULT_RISK_THRESHOLDS['high_boundary']:.2f}"
-            )
-            st.caption(
-                "Thresholds are configurable on the Risk Analysis and Testing Priority "
-                "pages. Any tuning must use validation/CV data — never the final test set."
-            )
-
-    section_header(
-        "Dataset information",
-        "The primary dataset is the NASA KC1 CSV from the PROMISE repository.",
-    )
-    raw_rows = stats.get("raw_rows")
-    cleaning = stats.get("cleaning", {})
-    dataset_table = pd.DataFrame(
-        [
-            {"Item": "Source", "Value": "NASA KC1 via the PROMISE repository"},
-            {"Item": "Target column", "Value": "defects (true → Buggy, false → Non-Buggy)"},
-            {"Item": "Raw rows", "Value": _fmt_int(raw_rows)},
-            {"Item": "Raw columns", "Value": (
-                f"{_fmt_int(stats.get('raw_columns'))} (21 metrics + target)"
-                if raw_rows
-                else "—"
-            )},
-            {"Item": "Raw Buggy rows", "Value": _fmt_int(stats.get("buggy_raw"))},
-            {"Item": "Exact duplicates removed", "Value": _fmt_int(cleaning.get("dropped_duplicate_rows"))},
-            {"Item": "Clean rows used for modelling", "Value": _fmt_int(dataset.get("rows_cleaned"))},
-            {"Item": "Clean class balance", "Value": (
-                f"{_fmt_int(class_counts.get('Buggy'))} Buggy · "
-                f"{_fmt_int(class_counts.get('Non-Buggy'))} Non-Buggy"
-            )},
-            {"Item": "Train / test split", "Value": (
-                f"{_fmt_int(dataset.get('train_rows'))} / {_fmt_int(dataset.get('test_rows'))}"
-            )},
-        ]
-    )
-    st.dataframe(dataset_table, width="stretch", hide_index=True)
-    st.caption(
-        "Source: https://github.com/ApoorvaKrisna/NASA-promise-dataset-repository — "
-        "the downloaded file is SHA-256 verified before use. The clean dataset is "
-        "not a different source; it is the same CSV after documented in-memory cleaning."
-    )
-
-    section_header(
-        "Model summary",
-        "The Random Forest is the final model; the Decision Tree is the baseline. "
-        "Metrics below are actual held-out test-set results.",
-    )
-    rf = evaluation_models.get("random_forest", {})
-    dt = evaluation_models.get("decision_tree", {})
-    model_table = pd.DataFrame(
-        [
-            {
-                "Model": "Decision Tree",
-                "Role": "Baseline",
-                "Imbalance handling": 'class_weight="balanced"',
-                "Tuning": "Fixed parameters",
-                "CV F1": _fmt_metric(stats.get("dt_cv_f1")),
-                "Test F1": _fmt_metric(dt.get("f1")),
-                "Test recall": _fmt_metric(dt.get("recall")),
-                "ROC AUC": _fmt_metric(dt.get("roc_auc")),
-            },
-            {
-                "Model": "Random Forest",
-                "Role": "Improved / final",
-                "Imbalance handling": 'class_weight="balanced"',
-                "Tuning": "5-fold stratified GridSearchCV (F1)",
-                "CV F1": _fmt_metric(stats.get("rf_cv_f1")),
-                "Test F1": _fmt_metric(rf.get("f1")),
-                "Test recall": _fmt_metric(rf.get("recall")),
-                "ROC AUC": _fmt_metric(rf.get("roc_auc")),
-            },
-        ]
-    )
-    st.dataframe(model_table, width="stretch", hide_index=True)
-    st.caption(
-        "Fixed random seed = 42. Hyperparameters and risk thresholds are selected "
-        "without using the final held-out test set. Results are reported honestly, "
-        "including modest performance caused by class overlap and label noise."
-    )
-
-    section_header("Explore the nine pages")
-    page_table = pd.DataFrame(
-        [
-            {"Page": "Home", "Purpose": "Project overview, dataset facts, workflow and key statistics"},
-            {"Page": "Dataset Upload", "Purpose": "Upload and validate a metrics CSV; download a sample"},
-            {"Page": "Dataset Analysis", "Purpose": "Preview, missing values, duplicates, charts and outliers"},
-            {"Page": "Training & Model Comparison", "Purpose": "CV results, tuning details and model comparison"},
-            {"Page": "Bug Prediction", "Purpose": "Single-module or batch predictions with explanations"},
-            {"Page": "Risk Analysis", "Purpose": "Risk distribution and sorted High / Medium / Low groups"},
-            {"Page": "Evaluation", "Purpose": "Test metrics, confusion matrices, ROC curve and errors"},
-            {"Page": "Feature Importance", "Purpose": "Readable importance rankings and interpretation caveats"},
-            {"Page": "Testing Priority", "Purpose": "Ranked testing queue with CSV exports"},
-        ]
-    )
-    st.dataframe(page_table, width="stretch", hide_index=True)
-    st.caption(
-        "Use the sidebar to open any page. All pages use the same verified dataset "
-        "and saved model pipelines; no page retrains the models on startup."
-    )
+        st.markdown("#### What each page is for")
+        page_table = pd.DataFrame(
+            [
+                {"Page": "Home", "Purpose": "Start here: pick a task and see key project numbers"},
+                {"Page": "Dataset Upload", "Purpose": "Upload and check a metrics CSV"},
+                {"Page": "Dataset Analysis", "Purpose": "Inspect rows, missing values and charts"},
+                {"Page": "Training & Model Comparison", "Purpose": "See how the two models were trained"},
+                {"Page": "Bug Prediction", "Purpose": "Predict one module or a whole file"},
+                {"Page": "Risk Analysis", "Purpose": "Sort modules into Low / Medium / High risk"},
+                {"Page": "Evaluation", "Purpose": "See real test results and mistakes"},
+                {"Page": "Feature Importance", "Purpose": "See which metrics the model used most"},
+                {"Page": "Testing Priority", "Purpose": "Download a ranked testing queue"},
+                {"Page": "User Guide", "Purpose": "Step-by-step instructions and troubleshooting"},
+            ]
+        )
+        st.dataframe(page_table, width="stretch", hide_index=True)
+        st.caption(
+            "All pages reuse the same verified dataset and saved model pipelines. "
+            "No page retrains the models on startup."
+        )
 
 
 if __name__ == "__main__":

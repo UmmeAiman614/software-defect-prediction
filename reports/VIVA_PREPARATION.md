@@ -151,7 +151,7 @@ Joblib pipelines and metadata only — it never trains. Pages:
 7. **Feature Importance** — top metrics with causal caveats.
 8. **Testing Priority** — ranked queue with CSV export.
 
-App-test verification showed 9/9 pages running without exceptions, 20/20 exact
+App-test verification showed 10/10 pages running without exceptions, 20/20 exact
 agreement with offline predictions, and HTTP 200 / health `ok` at startup.
 
 ---
@@ -385,7 +385,7 @@ deployed model still uses 0.50. The test set was never used to pick a threshold.
 ## H. Tools and Deployment
 
 **Q44. What is Streamlit used for?**
-A: It is the UI layer: nine pages let the teacher upload CSVs, view charts and
+A: It is the UI layer: ten pages let the teacher upload CSVs, view charts and
 metrics, and download predictions. It calls the same Python functions as the
 offline code.
 

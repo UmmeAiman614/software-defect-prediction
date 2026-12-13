@@ -14,7 +14,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.app_setup import require_ready  # noqa: E402
 from src.csv_utils import CsvUploadError, read_csv_bytes, sample_prediction_csv_bytes  # noqa: E402
 from src.prediction import load_feature_names, validate_prediction_data  # noqa: E402
-from src.ui import apply_theme, empty_state, page_header, render_sidebar, section_header  # noqa: E402
+from src.ui import (  # noqa: E402
+    apply_theme,
+    empty_state,
+    page_guide,
+    page_header,
+    render_sidebar,
+    section_header,
+)
 from src.utils import MODEL_METADATA_PATH, RAW_DATASET_PATH  # noqa: E402
 
 st.set_page_config(page_title="Dataset Upload", page_icon="📤", layout="wide")
@@ -24,10 +31,18 @@ render_sidebar()
 
 page_header(
     "Dataset Upload & Validation",
-    "Upload a CSV of software metrics. The file must contain the same 21 metric "
-    "columns used when the models were trained. The target column `defects` is "
-    "not accepted for prediction because it would leak the answer.",
+    "Upload a CSV of software metrics and check that it is ready for prediction.",
     icon="📤",
+)
+
+page_guide(
+    "This page checks your file before the model uses it. A valid file needs the "
+    "same 21 numeric metric columns that were used during training.",
+    [
+        "Download the sample or choose your CSV",
+        "Wait for the green “Valid dataset” message",
+        "Open Bug Prediction or Dataset Analysis",
+    ],
 )
 
 try:
@@ -38,8 +53,7 @@ except Exception as exc:  # metadata should exist after require_ready
 
 section_header(
     "Before you upload",
-    "Use numeric metric values only. Extra identifier columns such as module_id "
-    "are allowed and are kept for display; they are never used as model features.",
+    "Use numeric values only. Extra columns such as module_id are ignored by the model.",
 )
 with st.expander("Required columns (exact names) and a downloadable example", expanded=False):
     st.code(", ".join(features))
@@ -67,15 +81,12 @@ uploaded = st.file_uploader(
     help="Plain UTF-8 CSV, up to 25 MB. Do not upload the KC1 file with the `defects` target column.",
 )
 
-col1, col2 = st.columns(2)
-with col1:
+with st.expander("Advanced options", expanded=False):
     strict = st.checkbox(
         "Reject missing values (strict validation)",
         value=True,
         help="If disabled, the saved model pipeline applies median imputation learned from training data.",
     )
-with col2:
-    st.write("")
     show_raw = st.checkbox("Show a raw preview if validation fails", value=True)
 
 if uploaded is None:

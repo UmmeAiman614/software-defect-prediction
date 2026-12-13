@@ -32,6 +32,7 @@ from src.ui import (  # noqa: E402
     apply_chart_style,
     apply_theme,
     empty_state,
+    page_guide,
     page_header,
     render_sidebar,
     section_header,
@@ -47,10 +48,18 @@ render_sidebar()
 
 page_header(
     "Risk Analysis",
-    "Convert predicted Buggy probabilities into Low, Medium and High risk groups, "
-    "then review each group in descending probability order. Risk levels are model "
-    "estimates, not guarantees, and must not replace real testing.",
+    "Sort modules into Low, Medium and High risk so you know what to test first.",
     icon="⚠️",
+)
+
+page_guide(
+    "This page turns the model probability into three simple groups. Medium is "
+    "the uncertain band: the model is not confident, so a human should review it.",
+    [
+        "Upload a CSV or use the sample",
+        "Read the risk counts and the High-risk list",
+        "Download the full risk analysis",
+    ],
 )
 
 if not MODEL_METADATA_PATH.exists():
@@ -72,23 +81,23 @@ except Exception as exc:
     st.stop()
 
 with st.sidebar:
-    st.header("Configurable thresholds")
-    low = st.number_input(
-        "Low <",
-        0.0,
-        1.0,
-        DEFAULT_RISK_THRESHOLDS["medium_low"],
-        0.05,
-        help="Probability below this value is Low risk.",
-    )
-    high = st.number_input(
-        "High >",
-        0.0,
-        1.0,
-        DEFAULT_RISK_THRESHOLDS["high_boundary"],
-        0.05,
-        help="Probability strictly above this value is High risk.",
-    )
+    with st.expander("Advanced: risk thresholds", expanded=False):
+        low = st.number_input(
+            "Low <",
+            0.0,
+            1.0,
+            DEFAULT_RISK_THRESHOLDS["medium_low"],
+            0.05,
+            help="Probability below this value is Low risk.",
+        )
+        high = st.number_input(
+            "High >",
+            0.0,
+            1.0,
+            DEFAULT_RISK_THRESHOLDS["high_boundary"],
+            0.05,
+            help="Probability strictly above this value is High risk.",
+        )
 if low >= high:
     st.sidebar.error("Low boundary must be below high boundary.")
     st.stop()

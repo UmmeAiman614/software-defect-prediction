@@ -25,6 +25,7 @@ from src.ui import (  # noqa: E402
     apply_chart_style,
     apply_theme,
     empty_state,
+    page_guide,
     page_header,
     render_sidebar,
     section_header,
@@ -40,10 +41,18 @@ render_sidebar()
 
 page_header(
     "Dataset Analysis",
-    "Inspect the loaded dataset from end to end: preview, schema, missing values, "
-    "duplicates, target balance, descriptive statistics, correlations and outliers. "
-    "Every figure and number on this page is computed from the selected dataset.",
+    "Look inside a dataset: preview the rows, check missing values, and see simple charts.",
     icon="📊",
+)
+
+page_guide(
+    "This page helps you understand the data before trusting any prediction. "
+    "It does not change your file; it only reports what is inside it.",
+    [
+        "Pick the bundled data or your upload",
+        "Check the four quality numbers",
+        "Use the tabs to explore the details",
+    ],
 )
 
 

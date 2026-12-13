@@ -24,6 +24,7 @@ from src.ui import (  # noqa: E402
     apply_chart_style,
     apply_theme,
     empty_state,
+    page_guide,
     page_header,
     render_sidebar,
     section_header,
@@ -39,10 +40,18 @@ render_sidebar()
 
 page_header(
     "Testing Priority",
-    "Rank modules by descending predicted Buggy probability and turn the result "
-    "into a practical testing queue. The top of the list should receive testing "
-    "attention first, but rankings are estimates rather than guarantees.",
+    "Get a ranked list of modules to test first, highest predicted risk at the top.",
     icon="📋",
+)
+
+page_guide(
+    "This page turns predictions into an actionable worklist. Testers should start "
+    "at the top, but the order is an estimate rather than a guarantee.",
+    [
+        "Upload a CSV or use the sample",
+        "Review the top 10 modules",
+        "Download the full queue as a CSV",
+    ],
 )
 
 if not MODEL_METADATA_PATH.exists():
@@ -64,21 +73,21 @@ except Exception as exc:
     st.stop()
 
 with st.sidebar:
-    st.header("Priority thresholds")
-    low = st.number_input(
-        "Medium lower bound",
-        0.0,
-        1.0,
-        DEFAULT_RISK_THRESHOLDS["medium_low"],
-        0.05,
-    )
-    high = st.number_input(
-        "High boundary",
-        0.0,
-        1.0,
-        DEFAULT_RISK_THRESHOLDS["high_boundary"],
-        0.05,
-    )
+    with st.expander("Advanced: priority thresholds", expanded=False):
+        low = st.number_input(
+            "Medium lower bound",
+            0.0,
+            1.0,
+            DEFAULT_RISK_THRESHOLDS["medium_low"],
+            0.05,
+        )
+        high = st.number_input(
+            "High boundary",
+            0.0,
+            1.0,
+            DEFAULT_RISK_THRESHOLDS["high_boundary"],
+            0.05,
+        )
 if low >= high:
     st.sidebar.error("Lower bound must be below high boundary.")
     st.stop()
